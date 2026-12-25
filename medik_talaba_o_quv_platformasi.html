@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medik Talaba — Bilim — muvaffaqiyat kaliti!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              DEFAULT: '#0e355d',
+              light: '#123b64',
+              dark: '#092442',
+            },
+            emeraldMed: {
+              DEFAULT: '#0b8f47',
+              light: '#16805c',
+              soft: '#eef8f1',
+            },
+            skyMed: {
+              DEFAULT: '#1565c0',
+              light: '#0e4a8c',
+              soft: '#edf4fc',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f8fc;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(21, 101, 192, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(11, 143, 71, 0.05) 0%, transparent 40%);
+      color: #0e355d;
+      min-height: 100vh;
+    }
+    .hero-bg {
+      background: linear-gradient(112deg, #f5faff 0%, #e5f2fd 45%, #d6ebfb 75%, #eef7ff 100%);
+      border: 1.5px solid #d5e7f7;
+    }
+    .card-bio {
+      background: #eef8f1;
+      border: 1.5px solid #c5e6d0;
+    }
+    .card-chem {
+      background: #edf4fc;
+      border: 1.5px solid #c3dcf4;
+    }
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(14, 53, 93, 0.14);
+    }
+    .btn-green {
+      background: linear-gradient(90deg, #0b8f47 0%, #10a352 100%);
+      box-shadow: 0 6px 18px rgba(11, 143, 71, 0.28);
+    }
+    .btn-green:hover {
+      background: linear-gradient(90deg, #087a3b 0%, #0d8e46 100%);
+    }
+    .btn-navy {
+      background: linear-gradient(90deg, #0e355d 0%, #154a80 100%);
+      box-shadow: 0 6px 18px rgba(14, 53, 93, 0.24);
+    }
+    .btn-navy:hover {
+      background: linear-gradient(90deg, #0a2847 0%, #113c68 100%);
+    }
+    .features-strip {
+      background: linear-gradient(90deg, #ffffff 0%, #f7fbff 50%, #ffffff 100%);
+      border: 1.5px solid #dceaf7;
+    }
+  </style>
+</head>
+<body class="pb-28">
+  <!-- Xabarnomalar (Toast) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+
+  <!-- Tasdiqlash modali -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
+      <h3 class="text-lg font-bold text-navy mb-2">Tasdiqlash</h3>
+      <p id="confirm-text" class="text-slate-600 text-sm mb-6">Ushbu amalni bajarishni xohlaysizmi?</p>
+      <div class="flex gap-3 justify-end">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Bekor qilish</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition">Ha, o‘chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yuqori Navigatsiya Paneli -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
+      <!-- Logotip -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left shrink-0 focus:outline-none">
+        <div class="w-12 h-12 flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L12 15L32 24L52 15L32 6Z" fill="#0e355d"/>
+            <path d="M22 20V25C22 25 27 28 32 28C37 28 42 25 42 25V20L32 24.5L22 20Z" fill="#1565c0"/>
+            <path d="M49 16.5V26" stroke="#0e355d" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="49" cy="27" r="2" fill="#0b8f47"/>
+            <path d="M30 48C21 44 13 36 10 25C19 25 27 31 30 41V48Z" fill="#0b8f47"/>
+            <path d="M34 48C43 44 51 36 54 25C45 25 37 31 34 41V48Z" fill="#10a352"/>
+            <path d="M8 44C18 42 26 45 32 52C38 45 46 42 56 44V52C46 50 38 53 32 59C26 53 18 50 8 52V44Z" fill="#0e355d"/>
+            <path d="M12 41C20 39 27 42 32 48C37 42 44 39 52 41" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            <span class="text-navy">Medik</span> <span class="text-emeraldMed">Talaba</span>
+          </div>
+          <div class="text-[11px] sm:text-xs font-medium text-emeraldMed italic">Bilim — muvaffaqiyat kaliti!</div>
+        </div>
+      </button>
+
+      <!-- Markaziy Navigatsiya (Desktop) -->
+      <nav id="top-nav" class="hidden lg:flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-full border border-slate-200/80"></nav>
+
+      <!-- O'ng tomon: Kirish / Ro'yxatdan o'tish -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="auth-btn" onclick="navigate('cabinet')" class="btn-navy text-white px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+          </svg>
+          <span id="auth-btn-text">Kirish / Ro‘yxatdan o‘tish</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Asosiy Kontent -->
+  <main id="app-view" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-6"></main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-6 text-center">
+    <p class="text-xs text-slate-500">
+      Mahalliy prototip: ma’lumotlar faqat shu brauzerda saqlanadi. Haqiqiy akkaunt va parol himoyasi yo‘q. Shaxsiy ma’lumot kiritmang.
+    </p>
+  </footer>
+
+  <!-- Pastki Suzuvchi Navigatsiya Paneli -->
+  <div class="fixed bottom-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
+    <nav id="bottom-dock" class="glass-dock pointer-events-auto rounded-full border border-slate-200/90 px-2 sm:px-4 py-1.5 flex items-center gap-1 sm:gap-2 max-w-2xl w-full justify-between"></nav>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. LOCALSTORAGE KALITLARI VA YORDAMCHILAR
+    // =====================================================
+    const KEYS = {
+      lessons: 'medikTalabaDemo2',
+      profiles: 'medikProfiles',
+      current: 'medikCurrent'
+    };
+
+    function load(key, fallback) {
+      try {
+        const val = JSON.parse(localStorage.getItem(key));
+        return val !== null && val !== undefined ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function save(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        showToast('Saqlash imkoni bo‘lmadi.', 'error');
+        return false;
+      }
+    }
+
+    const SAMPLE_LESSONS = [
+      {
+        subject: 'Biologiya',
+        title: 'Hujayra tuzilishi va organoidlar',
+        url: 'https://www.youtube.com/results?search_query=hujayra+tuzilishi+biologiya',
+        type: 'Bepul',
+        question: 'Qaysi organoid hujayrada energiya (ATF) sintezlash uchun javobgardir?',
+        options: ['Ribosoma', 'Mitoxondriya', 'Golji majmuasi'],
+        correct: 1
+      },
+      {
+        subject: 'Biologiya',
+        title: 'DNK va RNK — irsiy axborot tashuvchilari',
+        url: 'https://www.youtube.com/results?search_query=DNK+RNK+tuzilishi+biologiya',
+        type: 'Bepul',
+        question: 'DNK molekulasida Adenin (A) ga komplementar asos qaysi?',
+        options: ['Timin (T)', 'Uratsil (U)', 'Sitozin (S)'],
+        correct: 0
+      },
+      {
+        subject: 'Biologiya',
+        title: 'Genetika: Mendel qonunlari va masalalar',
+        url: 'https://www.youtube.com/results?search_query=mendel+qonunlari+biologiya',
+        type: 'Pullik',
+        question: 'Monoduragay chatishtirishda ikkinchi avlod (F2) da fenotipik nisbat qanday bo‘ladi?',
+        options: ['1:1', '3:1', '9:3:3:1'],
+        correct: 1
+      },
+      {
+        subject: 'Kimyo',
+        title: 'Davriy qonun va atom tuzilishi',
+        url: 'https://www.youtube.com/results?search_query=davriy+qonun+kimyo',
+        type: 'Bepul',
+        question: 'Kislorod (O) elementining nisbiy atom massasi nechaga teng?',
+        options: ['12', '14', '16'],
+        correct: 2
+      },
+      {
+        subject: 'Kimyo',
+        title: 'Eritmalar konsentratsiyasi va hisoblashlar',
+        url: 'https://www.youtube.com/results?search_query=eritmalar+konsentratsiyasi+kimyo',
+        type: 'Bepul',
+        question: '100 g 20% li tuz eritmasida necha gramm sof tuz bor?',
+        options: ['20 g', '80 g', '10 g'],
+        correct: 0
+      },
+      {
+        subject: 'Kimyo',
+        title: 'Organik kimyo: Uglevodorodlar sinfi',
+        url: 'https://www.youtube.com/results?search_query=alkanlar+kimyo',
+        type: 'Pullik',
+        question: 'Alkanlarning umumiy formulasi qaysi?',
+        options: ['CnH2n', 'CnH2n+2', 'CnH2n-2'],
+        correct: 1
+      }
+    ];
+
+    let lessons = load(KEYS.lessons, null);
+    if (!Array.isArray(lessons) || lessons.length === 0) {
+      lessons = [...SAMPLE_LESSONS];
+      save(KEYS.lessons, lessons);
+    }
+
+    let profiles = load(KEYS.profiles, []);
+    if (!Array.isArray(profiles)) profiles = [];
+
+    let current = load(KEYS.current, -1);
+    if (typeof current !== 'number' || !profiles[current]) {
+      current = -1;
+      save(KEYS.current, current);
+    }
+
+    let state = {
+      route: 'home', // home | courses | tests | results | cabinet | admin
+      subjectFilter: 'Barchasi',
+      activeQuizLessonIndex: null,
+      quizSelectedOption: null,
+      quizTimerSeconds: 600,
+      quizTimerInterval: null
+    };
+
+    // =====================================================
+    // 2. TOAST, CONFIRM MODAL, ESCAPE
+    // =====================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-red-600 text-white border-red-500',
+        info: 'bg-navy text-white border-navy-light'
+      };
+      div.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg border transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-8px)';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirm(text, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      const textEl = document.getElementById('confirm-text');
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+      textEl.textContent = text;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =====================================================
+    // 3. NAVIGATSIYA
+    // =====================================================
+    const NAV_ITEMS = [
+      {
+        id: 'home',
+        label: 'Bosh sahifa',
+        icon: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>`
+      },
+      {
+        id: 'courses',
+        label: 'Kurslar',
+        icon: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
+      },
+      {
+        id: 'tests',
+        label: 'Testlar',
+        icon: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`
+      },
+      {
+        id: 'results',
+        label: 'Natijalar',
+        icon: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`
+      },
+      {
+        id: 'cabinet',
+        label: 'Kabinet',
+        icon: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
+      }
+    ];
+
+    function renderNavigation() {
+      const topNav = document.getElementById('top-nav');
+      const bottomDock = document.getElementById('bottom-dock');
+      const authBtnText = document.getElementById('auth-btn-text');
+
+      authBtnText.textContent = profiles[current] ? profiles[current].name : 'Kirish / Ro‘yxatdan o‘tish';
+
+      topNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.route === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition ${
+            active
+              ? 'bg-skyMed-soft text-navy shadow-sm'
+              : 'text-slate-600 hover:text-navy hover:bg-slate-100'
+          }">
+            <span class="${active ? 'text-skyMed' : 'text-slate-500'}">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      bottomDock.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.route === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="flex-1 flex flex-col items-center justify-center py-1.5 px-1 sm:px-3 rounded-full transition relative ${
+            active ? 'text-skyMed font-bold' : 'text-slate-600 hover:text-navy font-medium'
+          }">
+            <span>${item.icon}</span>
+            <span class="text-[10px] sm:text-xs mt-0.5 whitespace-nowrap">${item.label}</span>
+            ${active ? `<span class="absolute -bottom-0.5 w-8 h-1 rounded-full bg-skyMed"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function navigate(route, opts = {}) {
+      if (state.quizTimerInterval) {
+        clearInterval(state.quizTimerInterval);
+        state.quizTimerInterval = null;
+      }
+      state.route = route;
+      if (opts.subjectFilter) state.subjectFilter = opts.subjectFilter;
+      if (opts.activeQuizLessonIndex !== undefined) {
+        state.activeQuizLessonIndex = opts.activeQuizLessonIndex;
+        state.quizSelectedOption = null;
+      }
+      renderNavigation();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =====================================================
+    // 4. BOSH SAHIFA
+    // =====================================================
+    function renderHome() {
+      return `
+        <!-- Hero Banner -->
+        <section class="hero-bg rounded-3xl overflow-hidden shadow-sm relative">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <!-- Chap matn qismi -->
+            <div class="lg:col-span-6 p-7 sm:p-10 lg:p-12 z-10">
+              <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-none mb-3">
+                <span class="text-navy">Medik</span> <span class="text-emeraldMed">Talaba</span>
+              </h1>
+              <h2 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-navy leading-snug mb-4">
+                Biologiya va kimyodan<br class="hidden sm:inline" /> milliy sertifikatga tayyorlaning!
+              </h2>
+              <div class="flex items-start gap-3 mb-7 max-w-md">
+                <div class="w-1 rounded-full bg-emeraldMed shrink-0 self-stretch min-h-[38px]"></div>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  Video darslar, mavzulashtirilgan testlar va sinov imtihonlari — barchasi bir joyda.
+                </p>
+              </div>
+              <button onclick="navigate('courses', { subjectFilter: 'Barchasi' })" class="btn-green text-white px-7 py-3.5 rounded-full font-bold text-base inline-flex items-center gap-2.5 transition transform hover:-translate-y-0.5">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                O‘qishni boshlash
+                <span class="text-lg leading-none">→</span>
+              </button>
+            </div>
+
+            <!-- O'ng illyustratsiya -->
+            <div class="lg:col-span-6 relative min-h-[240px] sm:min-h-[300px] lg:min-h-[340px] flex items-end justify-center lg:justify-end p-4 sm:p-6 overflow-hidden">
+              <svg viewBox="0 0 560 320" class="w-full h-auto max-w-[540px]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="dnaBlue" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                  <linearGradient id="liqBlue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0ea5e9"/>
+                    <stop offset="100%" stop-color="#1d4ed8"/>
+                  </linearGradient>
+                  <linearGradient id="liqGreen" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4ade80"/>
+                    <stop offset="100%" stop-color="#0b8f47"/>
+                  </linearGradient>
+                </defs>
+                <!-- Dekorativ molekulalar -->
+                <g opacity="0.45" stroke="#1565c0" stroke-width="2" fill="none">
+                  <circle cx="310" cy="70" r="18"/>
+                  <ellipse cx="310" cy="70" rx="34" ry="12" transform="rotate(35 310 70)"/>
+                  <ellipse cx="310" cy="70" rx="34" ry="12" transform="rotate(-35 310 70)"/>
+                  <circle cx="310" cy="70" r="4" fill="#1565c0"/>
+                </g>
+                <g opacity="0.35" stroke="#0e355d" stroke-width="2" fill="none">
+                  <circle cx="345" cy="140" r="5" fill="#0e355d"/>
+                  <circle cx="370" cy="128" r="5" fill="#0e355d"/>
+                  <circle cx="370" cy="155" r="4" fill="#0e355d"/>
+                  <line x1="345" y1="140" x2="370" y2="128"/>
+                  <line x1="345" y1="140" x2="370" y2="155"/>
+                </g>
+
+                <!-- DNK spirali -->
+                <g transform="translate(30, 15)">
+                  <path d="M20 270 C 60 220, 110 210, 120 150 C 130 90, 80 70, 125 20" stroke="url(#dnaBlue)" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M75 280 C 40 230, 45 180, 95 140 C 145 100, 145 60, 165 25" stroke="#1d4ed8" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>
+                  <line x1="50" y1="242" x2="72" y2="255" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="65" y1="215" x2="105" y2="220" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="88" y1="175" x2="118" y2="178" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="96" y1="138" x2="128" y2="130" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="108" y1="95" x2="142" y2="90" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="120" y1="55" x2="156" y2="52" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                </g>
+
+                <!-- Ko'k kolba -->
+                <g transform="translate(170, 125)">
+                  <path d="M36 0 H64 V55 L95 135 A12 12 0 0 1 84 152 H16 A12 12 0 0 1 5 135 L36 55 Z" fill="rgba(255,255,255,0.7)" stroke="#93c5fd" stroke-width="3"/>
+                  <path d="M23 92 H77 L91 134 A8 8 0 0 1 83 145 H17 A8 8 0 0 1 9 134 Z" fill="url(#liqBlue)"/>
+                  <rect x="30" y="-4" width="40" height="8" rx="4" fill="#cbd5e1"/>
+                  <circle cx="38" cy="118" r="3" fill="#fff" opacity="0.6"/>
+                  <circle cx="62" cy="128" r="4" fill="#fff" opacity="0.5"/>
+                </g>
+
+                <!-- Yashil kolba -->
+                <g transform="translate(245, 165)">
+                  <path d="M28 0 H52 V38 L78 96 A10 10 0 0 1 69 110 H11 A10 10 0 0 1 2 96 L28 38 Z" fill="rgba(255,255,255,0.8)" stroke="#86efac" stroke-width="3"/>
+                  <path d="M17 62 H63 L75 94 A7 7 0 0 1 68 104 H12 A7 7 0 0 1 5 94 Z" fill="url(#liqGreen)"/>
+                  <rect x="23" y="-4" width="34" height="7" rx="3.5" fill="#cbd5e1"/>
+                </g>
+
+                <!-- Kitoblar: KIMYO va BIOLOGIYA -->
+                <g transform="translate(335, 165)">
+                  <rect x="0" y="62" width="195" height="52" rx="8" fill="#124a8c"/>
+                  <rect x="10" y="70" width="185" height="36" rx="4" fill="#e2e8f0" opacity="0.14"/>
+                  <text x="98" y="96" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="22" letter-spacing="1.5">KIMYO</text>
+
+                  <rect x="8" y="10" width="185" height="52" rx="8" fill="#0b7a3e"/>
+                  <rect x="18" y="18" width="175" height="36" rx="4" fill="#dcfce7" opacity="0.12"/>
+                  <text x="102" y="44" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="21" letter-spacing="1.2">BIOLOGIYA</text>
+
+                  <!-- Magistr shapkasi -->
+                  <g transform="translate(22, -62)">
+                    <polygon points="75,0 150,30 75,60 0,30" fill="#1e293b"/>
+                    <path d="M32 43 V64 C32 72 52 79 75 79 C98 79 118 72 118 64 V43 L75 61 Z" fill="#0f172a"/>
+                    <path d="M126 39 V78" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="126" cy="81" r="4" fill="#facc15"/>
+                  </g>
+                </g>
+
+                <!-- Yashil barglar -->
+                <path d="M165 280 C 140 245, 110 245, 95 270 C 125 280, 148 282, 165 280 Z" fill="#16a34a"/>
+                <path d="M170 280 C 190 250, 220 252, 232 274 C 205 282, 185 282, 170 280 Z" fill="#22c55e"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fanlar kartalari -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+          <!-- Biologiya kartasi -->
+          <article class="card-bio rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 p-1 shrink-0 shadow-md flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-full bg-gradient-to-br from-emerald-600/80 to-sky-900 flex items-center justify-center">
+                <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                  <path d="M22 65 C30 50, 50 45, 58 20" stroke="#4ade80" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M58 65 C50 50, 30 45, 22 20" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="28" y1="53" x2="52" y2="53" stroke="#dcfce7" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="33" y1="42" x2="47" y2="42" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="28" y1="30" x2="52" y2="30" stroke="#dcfce7" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M12 18 C22 10, 32 14, 34 24 C24 26, 16 24, 12 18Z" fill="#22c55e"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex-1 flex flex-col sm:flex-row gap-4 w-full">
+              <div class="flex-1 text-center sm:text-left">
+                <h3 class="text-2xl font-extrabold text-navy mb-1">Biologiya</h3>
+                <p class="text-sm text-slate-600 mb-4 leading-snug">Mavzular, video darslar va testlar</p>
+                <button onclick="navigate('courses', { subjectFilter: 'Biologiya' })" class="btn-green text-white px-6 py-2.5 rounded-full font-bold text-sm inline-flex items-center gap-2 transition">
+                  Kirish <span>→</span>
+                </button>
+              </div>
+              <div class="hidden sm:block w-px bg-emerald-200/90 self-stretch"></div>
+              <ul class="space-y-2 text-xs sm:text-sm font-medium text-slate-700 shrink-0 self-center">
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Nazariy darslar</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Amaliy masalalar</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Mavzulashtirilgan testlar</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Milliy sertifikat sinovlari</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Kimyo kartasi -->
+          <article class="card-chem rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-sky-400 to-navy p-1 shrink-0 shadow-md flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-full bg-gradient-to-br from-sky-100 to-sky-300 flex items-center justify-center">
+                <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+                  <path d="M27 14 H39 V32 L52 58 A5 5 0 0 1 47 65 H19 A5 5 0 0 1 14 58 L27 32 Z" fill="#fff" stroke="#1565c0" stroke-width="2.5"/>
+                  <path d="M21 44 H45 L50 58 A3 3 0 0 1 47 62 H19 A3 3 0 0 1 16 58 Z" fill="#0284c7"/>
+                  <path d="M51 28 H61 V40 L70 60 A4 4 0 0 1 66 65 H46 A4 4 0 0 1 42 60 L51 40 Z" fill="#fff" stroke="#0b8f47" stroke-width="2.5"/>
+                  <path d="M47 48 H65 L68 59 A2 2 0 0 1 66 62 H46 A2 2 0 0 1 44 59 Z" fill="#16a34a"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex-1 flex flex-col sm:flex-row gap-4 w-full">
+              <div class="flex-1 text-center sm:text-left">
+                <h3 class="text-2xl font-extrabold text-navy mb-1">Kimyo</h3>
+                <p class="text-sm text-slate-600 mb-4 leading-snug">Darslar, masalalar va testlar</p>
+                <button onclick="navigate('courses', { subjectFilter: 'Kimyo' })" class="btn-navy text-white px-6 py-2.5 rounded-full font-bold text-sm inline-flex items-center gap-2 transition">
+                  Kirish <span>→</span>
+                </button>
+              </div>
+              <div class="hidden sm:block w-px bg-sky-200/90 self-stretch"></div>
+              <ul class="space-y-2 text-xs sm:text-sm font-medium text-slate-700 shrink-0 self-center">
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Nazariy ma’lumotlar</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Hisoblash masalalari</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Testlar to‘plami</li>
+                <li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emeraldMed text-white flex items-center justify-center text-[10px]">✓</span> Sertifikat sinovlari</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+
+        <!-- Afzalliklar paneli -->
+        <section class="features-strip mt-6 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap lg:flex-nowrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emeraldMed flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="font-extrabold text-navy text-sm sm:text-base">Milliy sertifikat sinovi</div>
+              <div class="text-xs text-slate-500">Vaqtli test va natijalar tahlili</div>
+            </div>
+          </div>
+          <div class="hidden lg:block w-px h-8 bg-slate-200"></div>
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-navy">
+            <span class="w-8 h-8 rounded-full bg-sky-50 text-skyMed flex items-center justify-center">▶</span>
+            Sifatli video darslar
+          </div>
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-navy">
+            <span class="w-8 h-8 rounded-full bg-emerald-50 text-emeraldMed flex items-center justify-center">📊</span>
+            Batafsil statistika
+          </div>
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-navy">
+            <span class="w-8 h-8 rounded-full bg-indigo-50 text-navy flex items-center justify-center">🏆</span>
+            Yuqori natija sari
+          </div>
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-navy">
+            <span class="w-8 h-8 rounded-full bg-sky-50 text-skyMed flex items-center justify-center">🎧</span>
+            24/7 Qo‘llab-quvvatlash
+          </div>
+          <div class="btn-navy text-white px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
+            <span class="text-yellow-300 text-base leading-none">★</span>
+            Bilim bilan kelajakka!
+          </div>
+        </section>
+      `;
+    }
+
+    // =====================================================
+    // 5. KURSLAR
+    // =====================================================
+    function renderCourses() {
+      const filters = ['Barchasi', 'Biologiya', 'Kimyo'];
+      const filtered = lessons
+        .map((l, idx) => ({ ...l, _idx: idx }))
+        .filter(l => state.subjectFilter === 'Barchasi' || l.subject === state.subjectFilter);
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Kurslar va darslar</h2>
+            <p class="text-sm text-slate-600">Video darsni ko‘ring va mavzuni test orqali mustahkamlang</p>
+          </div>
+          <div class="flex gap-2 bg-white p-1.5 rounded-full border border-slate-200 shadow-sm w-fit">
+            ${filters.map(f => `
+              <button onclick="navigate('courses', { subjectFilter: '${f}' })" class="px-4 py-1.5 rounded-full text-sm font-semibold transition ${
+                state.subjectFilter === f
+                  ? (f === 'Biologiya' ? 'bg-emeraldMed text-white' : f === 'Kimyo' ? 'bg-skyMed text-white' : 'bg-navy text-white')
+                  : 'text-slate-600 hover:bg-slate-100'
+              }">${f}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${!profiles[current] ? `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <p class="text-sm text-amber-900 font-medium">Test natijalarini saqlash uchun avval kabinetda profil yarating.</p>
+            <button onclick="navigate('cabinet')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold whitespace-nowrap">Kabinetga o‘tish</button>
+          </div>
+        ` : ''}
+
+        ${filtered.length === 0 ? `
+          <div class="bg-white rounded-3xl p-10 text-center border border-slate-200">
+            <p class="text-slate-500 mb-3">Bu fan bo‘yicha hali darslar qo‘shilmagan.</p>
+            <button onclick="navigate('admin')" class="btn-navy text-white px-5 py-2.5 rounded-full text-sm font-semibold">Admin paneldan qo‘shish</button>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(l => {
+              const isBio = l.subject === 'Biologiya';
+              const isPaid = l.type === 'Pullik';
+              const hasValidUrl = l.url && /^https?:\/\//i.test(l.url);
+              return `
+                <article class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isBio ? 'bg-emerald-50 text-emeraldMed' : 'bg-sky-50 text-skyMed'}">${esc(l.subject)}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isPaid ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}">${esc(l.type)}</span>
+                  </div>
+                  <h3 class="text-lg font-extrabold text-navy mb-2 flex-1">${esc(l.title)}</h3>
+                  <p class="text-xs text-slate-500 mb-4 line-clamp-2">Savol: ${esc(l.question)}</p>
+                  ${isPaid ? `
+                    <div class="bg-amber-50/70 border border-amber-200/60 rounded-xl p-3 text-xs text-amber-800 font-medium text-center">
+                      Pullik dars — kirish hali ulanmagan.
+                    </div>
+                  ` : `
+                    <div class="flex flex-wrap gap-2 mt-auto">
+                      ${hasValidUrl ? `
+                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold transition">
+                          Video dars ↗
+                        </a>
+                      ` : ''}
+                      <button onclick="navigate('tests', { activeQuizLessonIndex: ${l._idx} })" class="flex-1 ${isBio ? 'btn-green' : 'btn-navy'} text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                        Testni ishlash →
+                      </button>
+                    </div>
+                  `}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // =====================================================
+    // 6. TESTLAR
+    // =====================================================
+    function startQuizTimer() {
+      if (state.quizTimerInterval) clearInterval(state.quizTimerInterval);
+      state.quizTimerSeconds = 600;
+      state.quizTimerInterval = setInterval(() => {
+        const el = document.getElementById('quiz-timer');
+        if (!el) {
+          clearInterval(state.quizTimerInterval);
+          return;
+        }
+        state.quizTimerSeconds = Math.max(0, state.quizTimerSeconds - 1);
+        const m = String(Math.floor(state.quizTimerSeconds / 60)).padStart(2, '0');
+        const s = String(state.quizTimerSeconds % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+        if (state.quizTimerSeconds === 0) {
+          clearInterval(state.quizTimerInterval);
+          showToast('Vaqt tugadi!', 'info');
+        }
+      }, 1000);
+    }
+
+    function answerQuiz(lessonIdx, optionIdx) {
+      if (state.quizSelectedOption !== null) return;
+      state.quizSelectedOption = optionIdx;
+      const l = lessons[lessonIdx];
+      const ok = optionIdx === l.correct;
+
+      if (profiles[current]) {
+        profiles[current].results.push({
+          subject: l.subject,
+          title: l.title,
+          question: l.question,
+          answer: l.options[optionIdx],
+          correct: l.options[l.correct],
+          ok,
+          date: new Date().toLocaleString('uz-UZ')
+        });
+        save(KEYS.profiles, profiles);
+        showToast(ok ? 'Barakalla! Javobingiz to‘g‘ri.' : 'Noto‘g‘ri javob. Natija saqlandi.', ok ? 'success' : 'error');
+      } else {
+        showToast(ok ? 'To‘g‘ri! (Saqlash uchun profil yarating)' : 'Noto‘g‘ri javob.', ok ? 'success' : 'info');
+      }
+      renderView();
+    }
+
+    function renderTests() {
+      const activeIdx = state.activeQuizLessonIndex;
+      if (activeIdx !== null && lessons[activeIdx]) {
+        const l = lessons[activeIdx];
+        const answered = state.quizSelectedOption !== null;
+        const ok = answered && state.quizSelectedOption === l.correct;
+
+        if (!state.quizTimerInterval && !answered) {
+          setTimeout(startQuizTimer, 50);
+        }
+
+        return `
+          <div class="max-w-2xl mx-auto">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="navigate('tests', { activeQuizLessonIndex: null })" class="text-sm font-semibold text-navy hover:underline">← Barcha testlar</button>
+              <div class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-navy flex items-center gap-1.5 shadow-sm">
+                <span>⏱</span> <span id="quiz-timer">10:00</span>
+              </div>
+            </div>
+            <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${l.subject === 'Biologiya' ? 'bg-emerald-50 text-emeraldMed' : 'bg-sky-50 text-skyMed'}">${esc(l.subject)}</span>
+                <span class="text-xs text-slate-500 font-medium">${esc(l.title)}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-navy mb-6 leading-snug">${esc(l.question)}</h2>
+
+              <div class="space-y-3">
+                ${l.options.map((opt, i) => {
+                  const letter = ['A', 'B', 'C'][i] || i + 1;
+                  let cls = 'bg-slate-50 border-slate-200 text-navy hover:bg-sky-50 hover:border-sky-300';
+                  if (answered) {
+                    if (i === l.correct) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                    else if (i === state.quizSelectedOption) cls = 'bg-red-50 border-red-400 text-red-800';
+                    else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+                  }
+                  return `
+                    <button ${answered ? 'disabled' : ''} onclick="answerQuiz(${activeIdx}, ${i})" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-3 ${cls}">
+                      <span class="w-8 h-8 rounded-full bg-white border border-current flex items-center justify-center text-sm font-bold shrink-0">${letter}</span>
+                      <span class="text-sm sm:text-base">${esc(opt)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${answered ? `
+                <div class="mt-6 p-4 rounded-2xl ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-900 border border-red-200'}">
+                  <p class="font-bold text-base mb-1">${ok ? '✓ To‘g‘ri!' : '✕ Noto‘g‘ri.'}</p>
+                  ${!ok ? `<p class="text-sm">To‘g‘ri javob: <strong>${esc(l.options[l.correct])}</strong></p>` : ''}
+                </div>
+                <div class="mt-5 flex flex-wrap gap-3">
+                  <button onclick="navigate('tests', { activeQuizLessonIndex: null })" class="btn-navy text-white px-5 py-2.5 rounded-full text-sm font-bold">Boshqa testlar</button>
+                  <button onclick="navigate('results')" class="px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-navy hover:bg-slate-200">Natijalarni ko‘rish</button>
+                </div>
+              ` : ''}
+            </section>
+          </div>
+        `;
+      }
+
+      const freeLessons = lessons.map((l, idx) => ({ ...l, _idx: idx })).filter(l => l.type !== 'Pullik');
+
+      return `
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Testlar va Milliy sertifikat sinovlari</h2>
+          <p class="text-sm text-slate-600">Istalgan bepul mavzu bo‘yicha vaqtli testni boshlang</p>
+        </div>
+        ${freeLessons.length === 0 ? `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500">
+            Hozircha bepul testlar mavjud emas.
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${freeLessons.map(l => `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-bold ${l.subject === 'Biologiya' ? 'text-emeraldMed' : 'text-skyMed'}">${esc(l.subject)}</span>
+                  <h3 class="font-bold text-navy text-base">${esc(l.title)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${esc(l.question)}</p>
+                </div>
+                <button onclick="navigate('tests', { activeQuizLessonIndex: ${l._idx} })" class="btn-green text-white px-4 py-2 rounded-full text-xs font-bold shrink-0">
+                  Boshlash →
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // =====================================================
+    // 7. NATIJALAR
+    // =====================================================
+    function renderResults() {
+      if (!profiles[current]) {
+        return `
+          <div class="max-w-lg mx-auto bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-sm mt-6">
+            <h2 class="text-2xl font-extrabold text-navy mb-2">Natijalarni ko‘rish</h2>
+            <p class="text-sm text-slate-600 mb-6">Test natijalaringiz va statistika shu yerda ko‘rinadi. Avval o‘quvchi profilini yarating.</p>
+            <button onclick="navigate('cabinet')" class="btn-navy text-white px-6 py-3 rounded-full font-bold text-sm">Kabinetga o‘tish</button>
+          </div>
+        `;
+      }
+
+      const p = profiles[current];
+      const total = p.results.length;
+      const correct = p.results.filter(r => r.ok).length;
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+
+      return `
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Natijalar va statistika</h2>
+          <p class="text-sm text-slate-600">O‘quvchi: <strong>${esc(p.name)}</strong></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Ishlangan testlar</div>
+            <div class="text-3xl font-black text-navy mt-1">${total}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm">
+            <div class="text-xs font-semibold text-emeraldMed uppercase">To‘g‘ri javoblar</div>
+            <div class="text-3xl font-black text-emeraldMed mt-1">${correct}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-sm">
+            <div class="text-xs font-semibold text-skyMed uppercase">O‘zlashtirish</div>
+            <div class="text-3xl font-black text-skyMed mt-1">${pct}%</div>
+          </div>
+        </div>
+
+        <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-lg font-extrabold text-navy mb-4">Natijalar tarixi</h3>
+          ${total === 0 ? `<p class="text-sm text-slate-500">Hali test ishlanmagan.</p>` : `
+            <div class="space-y-3">
+              ${p.results.slice().reverse().map(r => `
+                <article class="rounded-2xl p-4 border ${r.ok ? 'bg-emerald-50/50 border-emerald-200' : 'bg-red-50/50 border-red-200'}">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span class="font-bold text-navy text-sm">${esc(r.subject)} — ${esc(r.title)}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${r.ok ? 'bg-emeraldMed text-white' : 'bg-red-600 text-white'}">${r.ok ? 'To‘g‘ri' : 'Noto‘g‘ri'}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mb-2">${esc(r.date)}</div>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Savol:</strong> ${esc(r.question)}</p>
+                  <p class="text-xs sm:text-sm text-slate-700"><strong>Javobingiz:</strong> ${esc(r.answer)}</p>
+                  <p class="text-xs sm:text-sm text-emerald-800"><strong>To‘g‘ri javob:</strong> ${esc(r.correct)}</p>
+                </article>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // =====================================================
+    // 8. KABINET
+    // =====================================================
+    function handleCreateProfile(e) {
+      e.preventDefault();
+      const input = document.getElementById('profile-name-input');
+      const name = input.value.trim();
+      if (!name) return;
+      profiles.push({ name, results: [] });
+      current = profiles.length - 1;
+      save(KEYS.profiles, profiles);
+      save(KEYS.current, current);
+      showToast('Profil muvaffaqiyatli yaratildi!', 'success');
+      renderNavigation();
+      renderView();
+    }
+
+    function switchProfile(idx) {
+      current = idx;
+      save(KEYS.current, current);
+      renderNavigation();
+      renderView();
+    }
+
+    function renderCabinet() {
+      if (!profiles[current]) {
+        return `
+          <div class="max-w-lg mx-auto space-y-5">
+            <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+              <h2 class="text-2xl font-extrabold text-navy mb-2">O‘quvchi kabineti</h2>
+              <p class="text-sm text-slate-600 mb-5">Natijalaringizni saqlash uchun mahalliy profil yarating.</p>
+              <form onsubmit="handleCreateProfile(event)" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-navy mb-1.5">Ism va familiya</label>
+                  <input id="profile-name-input" required placeholder="Masalan: Ali Valiyev" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-skyMed focus:outline-none text-sm" />
+                </div>
+                <button type="submit" class="btn-green text-white w-full py-3 rounded-full font-bold text-sm">Profil yaratish</button>
+              </form>
+
+              ${profiles.length ? `
+                <div class="mt-7 pt-6 border-t border-slate-100">
+                  <h3 class="text-sm font-bold text-navy mb-3">Mavjud mahalliy profillar</h3>
+                  <div class="flex flex-wrap gap-2">
+                    ${profiles.map((p, i) => `
+                      <button onclick="switchProfile(${i})" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-sky-50 text-navy text-sm font-semibold border border-slate-200 transition">
+                        ${esc(p.name)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </section>
+
+            <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-center justify-between gap-4">
+              <div>
+                <h3 class="font-extrabold text-navy text-sm">Admin panel</h3>
+                <p class="text-xs text-slate-500">Dars va testlarni boshqarish</p>
+              </div>
+              <button onclick="navigate('admin')" class="btn-navy text-white px-4 py-2 rounded-full text-xs font-bold shrink-0">Ochish →</button>
+            </section>
+          </div>
+        `;
+      }
+
+      const p = profiles[current];
+      const okCount = p.results.filter(r => r.ok).length;
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold text-emeraldMed uppercase mb-1">Faol profil</div>
+                <h2 class="text-2xl font-extrabold text-navy">${esc(p.name)}</h2>
+                <p class="text-sm text-slate-600 mt-1">Ishlangan testlar: <strong>${p.results.length}</strong> · To‘g‘ri: <strong>${okCount}</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="navigate('courses')" class="btn-green text-white px-4 py-2.5 rounded-full text-xs font-bold">Fanlarni tanlash</button>
+                <button onclick="switchProfile(-1)" class="px-4 py-2.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy">Profilni almashtirish</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-extrabold text-navy">Admin panel</h3>
+              <p class="text-xs text-slate-500">Yangi dars/test qo‘shish, o‘chirish va barcha o‘quvchilar natijalari</p>
+            </div>
+            <button onclick="navigate('admin')" class="btn-navy text-white px-5 py-2.5 rounded-full text-xs font-bold shrink-0">Admin panelni ochish →</button>
+          </section>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 9. ADMIN PANEL
+    // =====================================================
+    function handleAddLesson(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const d = Object.fromEntries(fd);
+      if (d.url && !/^https?:\/\//i.test(d.url)) {
+        showToast('Faqat http:// yoki https:// bilan boshlanadigan havola kiriting.', 'error');
+        return;
+      }
+      lessons.push({
+        subject: d.subject,
+        title: d.title.trim(),
+        url: d.url.trim(),
+        type: d.type,
+        question: d.question.trim(),
+        options: [d.a.trim(), d.b.trim(), d.c.trim()],
+        correct: Number(d.correct)
+      });
+      save(KEYS.lessons, lessons);
+      showToast('Yangi dars va test saqlandi!', 'success');
+      renderView();
+    }
+
+    function deleteLesson(idx) {
+      openConfirm('Ushbu dars ro‘yxatdan o‘chirilsinmi?', () => {
+        lessons.splice(idx, 1);
+        save(KEYS.lessons, lessons);
+        showToast('Dars o‘chirildi.', 'info');
+        renderView();
+      });
+    }
+
+    function renderAdmin() {
+      return `
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Admin panel</h2>
+            <p class="text-sm text-slate-600">Darslar, testlar va o‘quvchilar natijalarini boshqarish</p>
+          </div>
+          <button onclick="navigate('cabinet')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-navy hover:bg-slate-50">← Kabinetga</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-lg font-extrabold text-navy mb-4">Yangi dars / test qo‘shish</h3>
+            <form onsubmit="handleAddLesson(event)" class="space-y-3 text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-navy mb-1">Fan</label>
+                  <select name="subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+                    <option>Biologiya</option>
+                    <option>Kimyo</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-navy mb-1">Dars turi</label>
+                  <select name="type" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+                    <option>Bepul</option>
+                    <option>Pullik</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-navy mb-1">Mavzu nomi</label>
+                <input required name="title" placeholder="Masalan: Fotosintez jarayoni" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navy mb-1">Video havolasi (ixtiyoriy)</label>
+                <input name="url" type="url" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navy mb-1">Test savoli</label>
+                <input required name="question" placeholder="Savol matnini kiriting..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <input required name="a" placeholder="Javob A" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <input required name="b" placeholder="Javob B" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <input required name="c" placeholder="Javob C" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navy mb-1">To‘g‘ri javob</label>
+                <select name="correct" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+                  <option value="0">A</option>
+                  <option value="1">B</option>
+                  <option value="2">C</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-green text-white w-full py-3 rounded-full font-bold mt-2">Saqlash</button>
+            </form>
+          </section>
+
+          <div class="lg:col-span-7 space-y-6">
+            <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <h3 class="text-lg font-extrabold text-navy mb-4">Darslar (${lessons.length})</h3>
+              <div class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                ${lessons.map((l, i) => `
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div>
+                      <span class="text-xs font-bold ${l.subject === 'Biologiya' ? 'text-emeraldMed' : 'text-skyMed'}">${esc(l.subject)} · ${esc(l.type)}</span>
+                      <div class="font-bold text-navy text-sm">${esc(l.title)}</div>
+                    </div>
+                    <button onclick="deleteLesson(${i})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold shrink-0">O‘chirish</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <h3 class="text-lg font-extrabold text-navy mb-4">O‘quvchilar natijalari (${profiles.length})</h3>
+              ${profiles.length === 0 ? `<p class="text-sm text-slate-500">Hali profillar yaratilmagan.</p>` : `
+                <div class="space-y-2">
+                  ${profiles.map(p => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-sm">
+                      <span class="font-bold text-navy">${esc(p.name)}</span>
+                      <span class="text-slate-600">${p.results.length} ta test · <strong class="text-emeraldMed">${p.results.filter(x => x.ok).length} ta to‘g‘ri</strong></span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 10. VIEW RENDERER
+    // =====================================================
+    function renderView() {
+      const app = document.getElementById('app-view');
+      switch (state.route) {
+        case 'courses':
+          app.innerHTML = renderCourses();
+          break;
+        case 'tests':
+          app.innerHTML = renderTests();
+          break;
+        case 'results':
+          app.innerHTML = renderResults();
+          break;
+        case 'cabinet':
+          app.innerHTML = renderCabinet();
+          break;
+        case 'admin':
+          app.innerHTML = renderAdmin();
+          break;
+        default:
+          app.innerHTML = renderHome();
+      }
+    }
+
+    renderNavigation();
+    renderView();
+  </script>
+</body>
+</html>
