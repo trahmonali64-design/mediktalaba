@@ -2,55 +2,110 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0e355d" />
   <link rel="manifest" href="manifest.json" />
-  <title>Medik Talaba</title>
+  <title>Medik Talaba — Bilim — muvaffaqiyat kaliti!</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #f4f8fc; color: #0e355d; padding-bottom: 85px; }
-    header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 16px; position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #eef5fc;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(21,101,192,0.12) 0%, transparent 42%),
+        radial-gradient(circle at 92% 85%, rgba(11,143,71,0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #e6f1fc 0%, #f7fbff 100%);
+      color: #0e355d; min-height: 100vh; padding-bottom: 95px;
+    }
+    header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #d5e5f5; padding: 12px 16px; position: sticky; top: 0; z-index: 30; }
+    .nav { max-width: 1020px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .box { width: 38px; height: 38px; border-radius: 10px; background: #0e355d; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-    main { max-width: 800px; margin: 0 auto; padding: 16px; }
-    .hero { background: linear-gradient(120deg, #f5faff, #d6ebfb); border: 1px solid #c5dff5; border-radius: 20px; padding: 24px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .bio { background: #eef8f1; border-color: #c5e6d0; }
-    .chem { background: #edf4fc; border-color: #c3dcf4; }
-    .btn { border: none; border-radius: 99px; padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; background: #0e355d; text-decoration: none; display: inline-block; margin: 2px; }
-    .g { background: #0b8f47; }
+    main { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .hero { background: linear-gradient(115deg, #ffffff 0%, #e1f0fc 55%, #cce5fa 100%); border: 1.5px solid #bddbf5; border-radius: 24px; padding: 26px 22px; margin-bottom: 18px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: center; box-shadow: 0 8px 24px rgba(14,53,93,0.07); }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1.5px solid #dce8f5; border-radius: 20px; padding: 18px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(14,53,93,0.04); }
+    .bio { background: linear-gradient(135deg, #f2fbf5, #e0f5e8); border-color: #b7e1c6; }
+    .chem { background: linear-gradient(135deg, #f2f8fe, #dfeefc); border-color: #b7d5f2; }
+    .btn { border: none; border-radius: 99px; padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; background: linear-gradient(90deg, #0e355d, #164e87); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; margin: 3px; }
+    .g { background: linear-gradient(90deg, #0b8f47, #10a352); }
     .r { background: #dc2626; }
+    .w { background: #d97706; }
     .l { background: #e2e8f0; color: #0e355d; }
-    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #cbd5e1; margin: 5px 0 10px; display: block; }
-    .dock { position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 99px; display: flex; justify-content: space-around; padding: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.12); }
-    .dock button { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; margin: 0 4px 8px 0; }
+    .b-paid { background: #fef3c7; color: #b45309; }
+    .b-cert { background: #e0e7ff; color: #3730a3; }
+    input, select, textarea { width: 100%; padding: 11px; border-radius: 12px; border: 1.5px solid #cbd5e1; margin: 5px 0 11px; font-size: 14px; background: #fff; display: block; }
+    .dock { position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.97); border: 1.5px solid #cbd5e1; border-radius: 99px; display: flex; justify-content: space-around; padding: 8px 4px; box-shadow: 0 8px 25px rgba(14,53,93,0.16); z-index: 40; }
+    .dock button { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .dock button.on { color: #0b8f47; }
-    .opt { width: 100%; text-align: left; padding: 12px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f8fafc; font-weight: 600; margin-bottom: 8px; cursor: pointer; display: block; }
+    .opt { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc; font-weight: 600; margin-bottom: 8px; cursor: pointer; font-size: 14px; display: block; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .mbox { background: #fff; border-radius: 20px; max-width: 720px; width: 100%; padding: 18px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo" id="logoBtn"><div class="box">MT</div><div><b>Medik <span style="color:#0b8f47">Talaba</span></b><br><small style="color:#0b8f47">Bilim — muvaffaqiyat kaliti!</small></div></div>
-    <button class="btn" id="ubtn">Kirish</button>
+    <div class="nav">
+      <div class="logo" id="logoBtn">
+        <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
+          <path d="M32 6L12 15L32 24L52 15L32 6Z" fill="#0e355d"/>
+          <path d="M22 20V25C22 25 27 28 32 28C37 28 42 25 42 25V20L32 24.5L22 20Z" fill="#1565c0"/>
+          <path d="M30 48C21 44 13 36 10 25C19 25 27 31 30 41V48Z" fill="#0b8f47"/>
+          <path d="M34 48C43 44 51 36 54 25C45 25 37 31 34 41V48Z" fill="#10a352"/>
+          <path d="M8 44C18 42 26 45 32 52C38 45 46 42 56 44V52C46 50 38 53 32 59C26 53 18 50 8 52V44Z" fill="#0e355d"/>
+        </svg>
+        <div><b style="font-size:19px">Medik <span style="color:#0b8f47">Talaba</span></b><br><small style="color:#0b8f47;font-style:italic">Bilim — muvaffaqiyat kaliti!</small></div>
+      </div>
+      <button class="btn" id="ubtn">Kirish</button>
+    </div>
   </header>
+
   <main id="app"></main>
   <nav class="dock" id="dock"></nav>
+
+  <div class="modal" id="vModal">
+    <div class="mbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b id="vTitle">Video dars</b>
+        <button class="btn r" id="vClose">Yopish ✕</button>
+      </div>
+      <div id="vBody"></div>
+    </div>
+  </div>
 
   <script>
     const BASE = 'https://' + 'aotfzjiwpelpnhkaisep' + '.supabase.co';
     const KEY = 'sb_publishable_dlbcgndZ_Bs_h5Th4rX1qQ_QtkcF5eu';
-    let st = { r: 'home', f: 'Barchasi', q: null, sel: null };
+
+    let st = { r: 'home', f: 'Barchasi', cat: 'Barchasi', qId: null, answers: {}, submitted: false, sec: 1800, tmr: null };
     let user = JSON.parse(localStorage.getItem('mt_u') || 'null');
-    let lessons = new Array(
-      { id: '1', subject: 'Biologiya', title: 'Hujayra tuzilishi', url: '', type: 'Bepul', question: 'Qaysi organoid ATF sintezlaydi?', options: new Array('Ribosoma', 'Mitoxondriya', 'Golji'), correct: 1 },
-      { id: '2', subject: 'Kimyo', title: 'Davriy qonun', url: '', type: 'Bepul', question: 'Kislorodning atom massasi nechaga teng?', options: new Array('12', '14', '16'), correct: 2 }
-    );
-    let results = new Array();
+    let myProf = null;
     let profiles = new Array();
+    let results = new Array();
+    let lessons = new Array(
+      {
+        id: 'demo-1', subject: 'Biologiya', category: 'Mavzulashtirilgan', type: 'Bepul',
+        title: 'Hujayra tuzilishi va organoidlar (Video + Test)', url: '',
+        questions: new Array(
+          { q: 'Qaysi organoid hujayrada ATF sintezlaydi?', options: new Array('Ribosoma', 'Mitoxondriya', 'Golji'), correct: 1 },
+          { q: 'Oqsil sintezi qaysi organoidda kechadi?', options: new Array('Ribosoma', 'Lizosoma', 'Sentriola'), correct: 0 },
+          { q: 'O‘simlik hujayrasida fotosintez qayerda boradi?', options: new Array('Xloroplast', 'Yadro', 'Vakuola'), correct: 0 }
+        )
+      },
+      {
+        id: 'demo-2', subject: 'Kimyo', category: 'Milliy sertifikat', type: 'Bepul',
+        title: 'Milliy sertifikat sinovi: Umumiy kimyo (Vaqtli)', url: '',
+        questions: new Array(
+          { q: 'Kislorodning nisbiy atom massasi nechaga teng?', options: new Array('12', '14', '16'), correct: 2 },
+          { q: '100 g 20% li eritmada necha gramm tuz bor?', options: new Array('20 g', '80 g', '10 g'), correct: 0 },
+          { q: 'Sulfat kislotaning formulasi qaysi?', options: new Array('HCl', 'H2SO4', 'HNO3'), correct: 1 }
+        )
+      }
+    );
 
     document.getElementById('logoBtn').onclick = () => go('home');
     document.getElementById('ubtn').onclick = () => go('cabinet');
+    document.getElementById('vClose').onclick = () => { document.getElementById('vModal').style.display = 'none'; document.getElementById('vBody').innerHTML = ''; };
 
     function el(t, a = {}, txt = '') {
       const n = document.createElement(t);
@@ -70,9 +125,17 @@
     async function sync() {
       try {
         const res = await api('/rest/v1/lessons?select=*&order=created_at.desc');
-        if (res.ok && Array.isArray(res.data) && res.data.length > 0) lessons = res.data;
+        if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+          lessons = res.data.map(l => ({
+            ...l,
+            questions: (Array.isArray(l.questions) && l.questions.length) ? l.questions : new Array({ q: l.question, options: l.options || new Array(), correct: l.correct || 0 })
+          }));
+        }
         const pr = await api('/rest/v1/profiles?select=*&order=points.desc');
-        if (pr.ok && Array.isArray(pr.data)) profiles = pr.data;
+        if (pr.ok && Array.isArray(pr.data)) {
+          profiles = pr.data;
+          if (user && user.user) myProf = profiles.find(x => x.id === user.user.id) || null;
+        }
         if (user && user.user) {
           const r = await api('/rest/v1/results?user_id=eq.' + user.user.id + '&order=created_at.desc');
           if (r.ok && Array.isArray(r.data)) results = r.data;
@@ -81,227 +144,25 @@
       draw();
     }
 
-    function go(r, ex = {}) { Object.assign(st, { r, ...ex }); draw(); }
-
-    function draw() {
-      document.getElementById('ubtn').textContent = (user && user.user) ? user.user.email.split('@').at(0) : 'Kirish';
-      const dock = document.getElementById('dock');
-      dock.innerHTML = '';
-      new Array(new Array('home','🏠 Bosh sahifa'), new Array('courses','📚 Kurslar'), new Array('tests','📝 Testlar'), new Array('results','🏆 Reyting'), new Array('cabinet','👤 Kabinet')).forEach(([id, lb]) => {
-        const b = el('button', { class: st.r === id ? 'on' : '' }, lb);
-        b.onclick = () => go(id);
-        dock.appendChild(b);
-      });
-
-      const app = document.getElementById('app');
-      app.innerHTML = '';
-
-      if (st.r === 'home') {
-        const hero = el('div', { class: 'hero' });
-        hero.innerHTML = '<h1 style="margin-bottom:8px">Medik <span style="color:#0b8f47">Talaba</span></h1><p style="margin-bottom:14px;color:#475569">Biologiya va kimyodan milliy sertifikatga tayyorlaning!</p>';
-        const sb = el('button', { class: 'btn g' }, '▶ O‘qishni boshlash →');
-        sb.onclick = () => go('courses', { f: 'Barchasi' });
-        hero.appendChild(sb);
-
-        const g = el('div', { class: 'grid' });
-        const c1 = el('div', { class: 'card bio' });
-        c1.innerHTML = '<h3>Biologiya</h3><p style="margin:6px 0 12px;color:#475569">Video darslar va testlar</p>';
-        const b1 = el('button', { class: 'btn g' }, 'Kirish →');
-        b1.onclick = () => go('courses', { f: 'Biologiya' });
-        c1.appendChild(b1);
-
-        const c2 = el('div', { class: 'card chem' });
-        c2.innerHTML = '<h3>Kimyo</h3><p style="margin:6px 0 12px;color:#475569">Darslar, masalalar va testlar</p>';
-        const b2 = el('button', { class: 'btn' }, 'Kirish →');
-        b2.onclick = () => go('courses', { f: 'Kimyo' });
-        c2.appendChild(b2);
-
-        g.append(c1, c2);
-        app.append(hero, g);
-      } else if (st.r === 'courses') {
-        const bar = el('div', { style: 'margin-bottom:12px' });
-        new Array('Barchasi', 'Biologiya', 'Kimyo').forEach(x => {
-          const b = el('button', { class: st.f === x ? 'btn' : 'btn l' }, x);
-          b.onclick = () => go('courses', { f: x });
-          bar.appendChild(b);
-        });
-        const g = el('div', { class: 'grid' });
-        lessons.map((l, i) => ({ ...l, i })).filter(l => st.f === 'Barchasi' || l.subject === st.f).forEach(l => {
-          const c = el('div', { class: 'card' });
-          c.append(el('small', { style: 'color:#0b8f47;font-weight:700' }, l.subject + ' · ' + l.type), el('h3', { style: 'margin:6px 0 10px' }, l.title));
-          if (l.type === 'Pullik') c.appendChild(el('p', {}, '🔒 Pullik dars'));
-          else {
-            if (l.url) c.appendChild(el('a', { class: 'btn l', href: l.url, target: '_blank' }, 'Video ↗'));
-            const tb = el('button', { class: 'btn g' }, 'Testni ishlash →');
-            tb.onclick = () => go('tests', { q: l.i, sel: null });
-            c.appendChild(tb);
-          }
-          g.appendChild(c);
-        });
-        app.append(bar, g);
-      } else if (st.r === 'tests') {
-        if (st.q !== null && lessons.at(st.q)) {
-          const l = lessons.at(st.q);
-          const done = st.sel !== null;
-          const ok = done && st.sel === l.correct;
-          const c = el('div', { class: 'card' });
-          const bk = el('button', { class: 'btn l', style: 'margin-bottom:10px' }, '← Orqaga');
-          bk.onclick = () => go('tests', { q: null });
-          c.append(bk, el('h3', { style: 'margin-bottom:12px' }, l.question));
-          l.options.forEach((o, idx) => {
-            let s = '';
-            if (done && idx === l.correct) s = 'border-color:#16a34a;background:#dcfce7';
-            else if (done && idx === st.sel) s = 'border-color:#dc2626;background:#fee2e2';
-            const ob = el('button', { class: 'opt', style: s }, o);
-            if (done) ob.disabled = true;
-            ob.onclick = () => ans(st.q, idx);
-            c.appendChild(ob);
-          });
-          if (done) c.appendChild(el('p', { style: 'font-weight:700;margin-top:8px' }, ok ? '✅ To‘g‘ri!' : '❌ Noto‘g‘ri. To‘g‘ri javob: ' + l.options.at(l.correct)));
-          app.appendChild(c);
-        } else {
-          const g = el('div', { class: 'grid' });
-          lessons.filter(x => x.type !== 'Pullik').forEach(l => {
-            const c = el('div', { class: 'card' });
-            c.append(el('small', {}, l.subject), el('h3', { style: 'margin:6px 0 10px' }, l.title));
-            const b = el('button', { class: 'btn g' }, 'Boshlash →');
-            b.onclick = () => go('tests', { q: lessons.indexOf(l), sel: null });
-            c.appendChild(b);
-            g.appendChild(c);
-          });
-          app.appendChild(g);
-        }
-      } else if (st.r === 'results') {
-        if (profiles.length) {
-          const tc = el('div', { class: 'card' });
-          tc.appendChild(el('h3', { style: 'margin-bottom:8px' }, '🏆 Reyting'));
-          profiles.forEach((p, i) => tc.appendChild(el('p', {}, (i + 1) + '. ' + (p.full_name || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
-          app.appendChild(tc);
-        }
-        if (!user) {
-          const mc = el('div', { class: 'card' });
-          mc.appendChild(el('p', { style: 'margin-bottom:10px' }, 'Natijalarni ko‘rish uchun kabinetga kiring.'));
-          const b = el('button', { class: 'btn' }, 'Kabinetga o‘tish');
-          b.onclick = () => go('cabinet');
-          mc.appendChild(b);
-          app.appendChild(mc);
-        } else {
-          app.appendChild(el('h3', { style: 'margin:10px 0' }, 'Mening natijalarim (' + results.length + ')'));
-          results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ To‘g‘ri' : '❌ Noto‘g‘ri'))));
-        }
-      } else if (st.r === 'cabinet') {
-        const c = el('div', { class: 'card' });
-        if (!user) {
-          c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Kabinetga kirish'));
-          const fn = el('input', { id: 'fn', placeholder: 'Ism familiya (ro‘yxatdan o‘tishda)' });
-          const em = el('input', { id: 'em', type: 'email', placeholder: 'Email' });
-          const pw = el('input', { id: 'pw', type: 'password', placeholder: 'Parol (kamida 6 belgi)' });
-          const b1 = el('button', { class: 'btn' }, 'Kirish');
-          b1.onclick = () => login(false);
-          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish');
-          b2.onclick = () => login(true);
-          c.append(fn, em, pw, b1, b2);
-        } else {
-          c.appendChild(el('h3', {}, user.user.email), el('p', { style: 'margin:8px 0 12px' }, 'Ishlangan testlar: ' + results.length));
-          const adm = el('button', { class: 'btn' }, '⚙️ Admin panel');
-          adm.onclick = () => go('admin');
-          const outB = el('button', { class: 'btn l' }, 'Chiqish');
-          outB.onclick = () => out();
-          c.append(adm, outB);
-        }
-        app.appendChild(c);
-      } else if (st.r === 'admin') {
-        if (!user) return go('cabinet');
-        const c = el('div', { class: 'card' });
-        c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Yangi dars qo‘shish'));
-        const f = el('form');
-        const s1 = el('select', { name: 'subject' });
-        new Array('Biologiya', 'Kimyo').forEach(v => s1.appendChild(el('option', { value: v }, v)));
-        const s2 = el('select', { name: 'type' });
-        new Array('Bepul', 'Pullik').forEach(v => s2.appendChild(el('option', { value: v }, v)));
-        const i1 = el('input', { name: 'title', placeholder: 'Mavzu nomi', required: 'true' });
-        const i2 = el('input', { name: 'url', placeholder: 'Video havola (ixtiyoriy)' });
-        const i3 = el('input', { name: 'question', placeholder: 'Test savoli', required: 'true' });
-        const ia = el('input', { name: 'a', placeholder: 'Javob A', required: 'true' });
-        const ib = el('input', { name: 'b', placeholder: 'Javob B', required: 'true' });
-        const ic = el('input', { name: 'c', placeholder: 'Javob C', required: 'true' });
-        const s3 = el('select', { name: 'correct' });
-        new Array(new Array('0','To‘g‘ri: A'), new Array('1','To‘g‘ri: B'), new Array('2','To‘g‘ri: C')).forEach(([v, t]) => s3.appendChild(el('option', { value: v }, t)));
-        const sb = el('button', { class: 'btn g', type: 'submit' }, 'Saqlash');
-        f.append(s1, s2, i1, i2, i3, ia, ib, ic, s3, sb);
-        f.onsubmit = addL;
-        c.appendChild(f);
-
-        const lc = el('div', { class: 'card' });
-        lc.appendChild(el('h3', { style: 'margin-bottom:8px' }, 'Bazadagi darslar'));
-        lessons.forEach(l => {
-          const row = el('div', { style: 'padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center' });
-          row.appendChild(el('span', {}, l.subject + ' — ' + l.title));
-          if (l.id && l.id.length > 5) {
-            const db = el('button', { class: 'btn r' }, 'O‘chirish');
-            db.onclick = () => delL(l.id);
-            row.appendChild(db);
-          }
-          lc.appendChild(row);
-        });
-        app.append(c, lc);
-      }
-    }
-
-    async function ans(qi, oi) {
-      st.sel = oi;
-      const l = lessons.at(qi);
-      const ok = oi === l.correct;
+    function go(r, ex = {}) {
+      if (st.tmr) { clearInterval(st.tmr); st.tmr = null; }
+      Object.assign(st, { r, ...ex });
       draw();
-      if (user && user.user) {
-        await api('/rest/v1/results', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, subject: l.subject, title: l.title, question: l.question, answer: l.options.at(oi), correct_text: l.options.at(l.correct), ok, score: ok ? 1 : 0, total: 1 }) });
-        if (ok) {
-          const pts = results.filter(x => x.ok).length + 1;
-          await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ points: pts }) });
-        }
-        sync();
-      }
+      window.scrollTo(0, 0);
     }
 
-    async function login(isUp) {
-      const email = document.getElementById('em').value.trim();
-      const password = document.getElementById('pw').value;
-      const fullName = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
-      if (!email || password.length < 6) return alert('Email va kamida 6 belgili parol kiriting!');
-      const res = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
-      if (!res.ok) return alert(res.data?.msg || res.data?.error_description || 'Xatolik!');
-      user = res.data.access_token ? res.data : { user: res.data.user, access_token: res.data.session?.access_token };
-      localStorage.setItem('mt_u', JSON.stringify(user));
-      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, full_name: fullName, points: 0 }) });
-      await sync();
-      go('cabinet');
+    function openVideo(title, url) {
+      document.getElementById('vTitle').textContent = title;
+      const body = document.getElementById('vBody');
+      body.innerHTML = '';
+      let embed = url;
+      if (url.includes('watch?v=')) embed = 'https://' + 'https://youtube.com' + url.split('watch?v=').at(1).split('&').at(0);
+      else if (url.includes('youtu.be/')) embed = 'https://' + 'https://youtube.com' + url.split('youtu.be/').at(1).split('?').at(0);
+      const ifr = el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' });
+      body.appendChild(ifr);
+      document.getElementById('vModal').style.display = 'flex';
     }
 
-    function out() {
-      user = null;
-      results = new Array();
-      localStorage.removeItem('mt_u');
-      go('home');
-    }
-
-    async function addL(e) {
-      e.preventDefault();
-      const d = Object.fromEntries(new FormData(e.target));
-      const res = await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: d.subject, title: d.title, url: d.url, type: d.type, question: d.question, options: new Array(d.a, d.b, d.c), correct: Number(d.correct) }) });
-      if (!res.ok) return alert('Saqlashda xatolik');
-      alert('Saqlandi!');
-      await sync();
-      go('courses');
-    }
-
-    async function delL(id) {
-      if (!confirm('O‘chirilsinmi?')) return;
-      await api('/rest/v1/lessons?id=eq.' + id, { method: 'DELETE' });
-      await sync();
-    }
-
-    draw();
-    sync();
-  </script>
-</body>
-</html>
+    function startTest(lesson) {
+      if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
+      if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) {
