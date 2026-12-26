@@ -156,8 +156,8 @@
       const body = document.getElementById('vBody');
       body.innerHTML = '';
       let embed = url;
-      if (url.includes('watch?v=')) embed = 'https://' + 'https://www.youtube.com/embed/' + url.split('watch?v=').at(1).split('&').at(0);
-      else if (url.includes('youtu.be/')) embed = 'https://' + 'https://'www.youtube.com/embed/' + url.split('youtu.be/').at(1).split('?').at(0);
+      if (url.includes('watch?v=')) embed ='https://youtube.com' + url.split('watch?v=').at(1).split('&').at(0);
+      else if (url.includes('youtu.be/')) embed ='https://youtube.com' + url.split('youtu.be/').at(1).split('?').at(0);
       const ifr = el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' });
       body.appendChild(ifr);
       document.getElementById('vModal').style.display = 'flex';
@@ -166,6 +166,7 @@
     function startTest(lesson) {
       if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
       if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) {
+
         return alert('🔒 Bu pullik test! Ochish uchun to‘lov qiling va Admin tasdiqlashini kuting.');
       }
       const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
@@ -355,7 +356,7 @@
         const tc = el('div', { class: 'card' });
         tc.appendChild(el('h3', { style: 'margin-bottom:10px' }, '🏆 Umumiy talabalar reytingi'));
         profiles.forEach((p, i) => tc.appendChild(el('p', { style: 'padding:5px 0;border-bottom:1px solid #f1f5f9' }, (i + 1) + '. ' + (p.full_name || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
-        app.appendChild(tc)
+        app.appendChild(tc);
         if (user) {
           app.appendChild(el('h3', { style: 'margin:12px 0' }, 'Mening natijalarim (' + results.length + ')'));
           results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ O‘tdi' : '❌ Bloklangan'))));
@@ -421,6 +422,7 @@
         app.append(uCard, dCard);
       }
     }
+
     async function addBulkLesson(e) {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target));
@@ -442,6 +444,7 @@
       await sync();
       go('courses');
     }
+
     async function login(isUp) {
       const email = document.getElementById('em').value.trim();
       const password = document.getElementById('pw').value;
@@ -455,6 +458,7 @@
       await sync();
       go('cabinet');
     }
+
     function out() {
       user = null;
       myProf = null;
@@ -462,6 +466,7 @@
       localStorage.removeItem('mt_u');
       go('home');
     }
+
     draw();
     sync();
   </script>
