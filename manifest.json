@@ -1,0 +1,15 @@
+{
+  "name": "Medik Talaba — O‘quv Platformasi",
+  "short_name": "Medik Talaba",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f8fc",
+  "theme_color": "#0e355d",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
