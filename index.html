@@ -8,20 +8,23 @@
   <title>Medik Talaba — Bilim — muvaffaqiyat kaliti!</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-          body {
-      background-color: #e4f0fb;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(11, 143, 71, 0.18) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(21, 101, 192, 0.20) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(11, 143, 71, 0.15) 0px, transparent 50%),
-        radial-gradient(at 0% 100%, rgba(14, 53, 93, 0.14) 0px, transparent 50%),
-        linear-gradient(rgba(14, 53, 93, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(14, 53, 93, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+             body {
+      background: linear-gradient(135deg, #e8f3fc 0%, #f4faf7 50%, #e1effb 100%);
       background-attachment: fixed;
       color: #0e355d;
       min-height: 100vh;
       padding-bottom: 95px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .med-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.45;
     }
 
     header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #d5e5f5; padding: 12px 16px; position: sticky; top: 0; z-index: 30; }
