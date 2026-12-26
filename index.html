@@ -5,215 +5,170 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0e355d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>Medik Talaba — Bilim — muvaffaqiyat kaliti!</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            navy: { DEFAULT: '#0e355d', light: '#123b64', dark: '#092442' },
-            emeraldMed: { DEFAULT: '#0b8f47', light: '#16805c', soft: '#eef8f1' },
-            skyMed: { DEFAULT: '#1565c0', light: '#0e4a8c', soft: '#edf4fc' }
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #f4f8fc;
-      background-image:
-        radial-gradient(circle at 10% 20%, rgba(21, 101, 192, 0.04) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(11, 143, 71, 0.05) 0%, transparent 40%);
-      color: #0e355d;
-      min-height: 100vh;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .hero-bg {
-      background: linear-gradient(112deg, #f5faff 0%, #e5f2fd 45%, #d6ebfb 75%, #eef7ff 100%);
-      border: 1.5px solid #d5e7f7;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f8fc; color: #0e355d; min-height: 100vh; }
+    .hero-bg { background: linear-gradient(112deg, #f5faff 0%, #e5f2fd 45%, #d6ebfb 100%); border: 1.5px solid #d5e7f7; }
     .card-bio { background: #eef8f1; border: 1.5px solid #c5e6d0; }
     .card-chem { background: #edf4fc; border: 1.5px solid #c3dcf4; }
-    .glass-dock {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(14, 53, 93, 0.14);
-    }
-    .btn-green {
-      background: linear-gradient(90deg, #0b8f47 0%, #10a352 100%);
-      box-shadow: 0 6px 18px rgba(11, 143, 71, 0.28);
-    }
-    .btn-green:hover { background: linear-gradient(90deg, #087a3b 0%, #0d8e46 100%); }
-    .btn-navy {
-      background: linear-gradient(90deg, #0e355d 0%, #154a80 100%);
-      box-shadow: 0 6px 18px rgba(14, 53, 93, 0.24);
-    }
-    .btn-navy:hover { background: linear-gradient(90deg, #0a2847 0%, #113c68 100%); }
-    .features-strip {
-      background: linear-gradient(90deg, #ffffff 0%, #f7fbff 50%, #ffffff 100%);
-      border: 1.5px solid #dceaf7;
-    }
+    .glass-dock { background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(14,53,93,0.14); }
+    .btn-green { background: linear-gradient(90deg, #0b8f47, #10a352); }
+    .btn-navy { background: linear-gradient(90deg, #0e355d, #154a80); }
   </style>
 </head>
 <body class="pb-28">
-  <!-- Xabarnomalar (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
 
-  <!-- Tasdiqlash modali -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
-      <h3 class="text-lg font-bold text-navy mb-2">Tasdiqlash</h3>
-      <p id="confirm-text" class="text-slate-600 text-sm mb-6">Ushbu amalni bajarishni xohlaysizmi?</p>
-      <div class="flex gap-3 justify-end">
-        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Bekor qilish</button>
-        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition">Ha, o‘chirish</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Yuqori Navigatsiya Paneli -->
-  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
-      <!-- Logotip -->
-      <button onclick="navigate('home')" class="flex items-center gap-3 text-left shrink-0 focus:outline-none">
-        <div class="w-12 h-12 flex items-center justify-center">
-          <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" xmlns="http://w3.org">
-            <path d="M32 6L12 15L32 24L52 15L32 6Z" fill="#0e355d"/>
-            <path d="M22 20V25C22 25 27 28 32 28C37 28 42 25 42 25V20L32 24.5L22 20Z" fill="#1565c0"/>
-            <path d="M49 16.5V26" stroke="#0e355d" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="49" cy="27" r="2" fill="#0b8f47"/>
-            <path d="M30 48C21 44 13 36 10 25C19 25 27 31 30 41V48Z" fill="#0b8f47"/>
-            <path d="M34 48C43 44 51 36 54 25C45 25 37 31 34 41V48Z" fill="#10a352"/>
-            <path d="M8 44C18 42 26 45 32 52C38 45 46 42 56 44V52C46 50 38 53 32 59C26 53 18 50 8 52V44Z" fill="#0e355d"/>
-            <path d="M12 41C20 39 27 42 32 48C37 42 44 39 52 41" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="leading-tight">
-          <div class="text-xl sm:text-2xl font-extrabold tracking-tight">
-            <span class="text-navy">Medik</span> <span class="text-emeraldMed">Talaba</span>
-          </div>
-          <div class="text-[11px] sm:text-xs font-medium text-emeraldMed italic">Bilim — muvaffaqiyat kaliti!</div>
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-10 h-10 rounded-xl bg-[#0e355d] text-white flex items-center justify-center font-black text-lg">MT</div>
+        <div>
+          <div class="text-lg sm:text-xl font-extrabold"><span class="text-[#0e355d]">Medik</span> <span class="text-[#0b8f47]">Talaba</span></div>
+          <div class="text-[11px] text-[#0b8f47] italic">Bilim — muvaffaqiyat kaliti!</div>
         </div>
       </button>
-
-      <!-- Markaziy Navigatsiya (Desktop) -->
-      <nav id="top-nav" class="hidden lg:flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-full border border-slate-200/80"></nav>
-
-      <!-- O'ng tomon: Kirish / Ro'yxatdan o'tish -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="auth-btn" onclick="navigate('cabinet')" class="btn-navy text-white px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
-          </svg>
-          <span id="auth-btn-text">Kirish / Ro‘yxatdan o‘tish</span>
-        </button>
-      </div>
+      <nav id="top-nav" class="hidden lg:flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-full border border-slate-200"></nav>
+      <button onclick="navigate('cabinet')" class="btn-navy text-white px-4 py-2 rounded-full text-xs sm:text-sm font-semibold">
+        <span id="auth-btn-text">Kirish / Ro‘yxatdan o‘tish</span>
+      </button>
     </div>
   </header>
 
-  <!-- Asosiy Kontent -->
-  <main id="app-view" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-6">
+  <main id="app-view" class="max-w-7xl mx-auto px-4 pt-6 pb-6">
     <div class="text-center py-20 text-slate-500 font-medium">Yuklanmoqda...</div>
   </main>
 
-  <!-- Pastki Suzuvchi Navigatsiya Paneli -->
   <div class="fixed bottom-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
-    <nav id="bottom-dock" class="glass-dock pointer-events-auto rounded-full border border-slate-200/90 px-2 sm:px-4 py-1.5 flex items-center gap-1 sm:gap-2 max-w-2xl w-full justify-between"></nav>
+    <nav id="bottom-dock" class="glass-dock pointer-events-auto rounded-full border border-slate-200 px-3 py-1.5 flex items-center max-w-xl w-full justify-between"></nav>
   </div>
 
   <script>
-    // =====================================================
-    // 1. SUPABASE ULANISHI VA GLOBAL HOLAT
-    // =====================================================
     const supabaseUrl = 'https://supabase.co';
     const supabaseKey = 'sb_publishable_dlbcgndZ_Bs_h5Th4rX1qQ_QtkcF5eu';
     const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
     const SAMPLE_LESSONS = [
-      {
-        id: 'sample-1',
-        subject: 'Biologiya',
-        title: 'Hujayra tuzilishi va organoidlar',
-        url: 'https://youtube.com',
-        type: 'Bepul',
-        question: 'Qaysi organoid hujayrada energiya (ATF) sintezlash uchun javobgardir?',
-        options: ['Ribosoma', 'Mitoxondriya', 'Golji majmuasi'],
-        correct: 1
-      },
-      {
-        id: 'sample-2',
-        subject: 'Kimyo',
-        title: 'Davriy qonun va atom tuzilishi',
-        url: 'https://youtube.com',
-        type: 'Bepul',
-        question: 'Kislorod (O) elementining nisbiy atom massasi nechaga teng?',
-        options: ['12', '14', '16'],
-        correct: 2
-      }
+      { id: '1', subject: 'Biologiya', title: 'Hujayra tuzilishi va organoidlar', url: 'https://www.youtube.com', type: 'Bepul', question: 'Qaysi organoid hujayrada ATF sintezlaydi?', options: ['Ribosoma', 'Mitoxondriya', 'Golji majmuasi'], correct: 1 },
+      { id: '2', subject: 'Kimyo', title: 'Davriy qonun va atom tuzilishi', url: 'https://www.youtube.com', type: 'Bepul', question: 'Kislorod (O) elementining nisbiy atom massasi nechaga teng?', options: ['12', '14', '16'], correct: 2 }
     ];
 
     let lessons = [];
     let currentUser = null;
     let currentProfile = null;
     let userResults = [];
+    let state = { route: 'home', subjectFilter: 'Barchasi', activeQuizLessonIndex: null, quizSelectedOption: null };
 
-    let state = {
-      route: 'home',
-      subjectFilter: 'Barchasi',
-      activeQuizLessonIndex: null,
-      quizSelectedOption: null,
-      quizTimerSeconds: 600,
-      quizTimerInterval: null
-    };
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const d = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-[#0e355d]';
+      d.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${bg}`;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
+    }
 
-    // =====================================================
-    // 2. MA'LUMOTLARNI BAZADAN YUKLASH
-    // =====================================================
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
     async function syncData() {
-      const { data: { session } } = await db.auth.getSession();
-      currentUser = session?.user || null;
-
-      if (currentUser) {
-        const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
-        currentProfile = prof || { full_name: currentUser.email.split('@')[0] };
-
-        const { data: res } = await db
-          .from('results')
-          .select('*')
-          .eq('user_id', currentUser.id)
-          .order('created_at', { ascending: false });
-        userResults = res || [];
-      } else {
-        currentProfile = null;
-        userResults = [];
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        currentUser = session?.user || null;
+        if (currentUser) {
+          const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+          currentProfile = prof || { full_name: currentUser.email.split('@')[0] };
+          const { data: res } = await db.from('results').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+          userResults = res || [];
+        } else {
+          currentProfile = null;
+          userResults = [];
+        }
+        const { data: dbLessons } = await db.from('lessons').select('*').order('created_at', { ascending: false });
+        lessons = dbLessons && dbLessons.length > 0 ? dbLessons : [...SAMPLE_LESSONS];
+      } catch (e) {
+        lessons = [...SAMPLE_LESSONS];
       }
-
-      const { data: dbLessons } = await db
-        .from('lessons')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      lessons = dbLessons && dbLessons.length > 0 ? dbLessons : [...SAMPLE_LESSONS];
       renderNavigation();
       renderView();
     }
 
-    // =====================================================
-    // 3. TOAST, CONFIRM MODAL, ESCAPE
-    // =====================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const div = document.createElement('div');
-      const colors = {
+    const NAV = [
+      { id: 'home', label: 'Bosh sahifa', icon: '🏠' },
+      { id: 'courses', label: 'Kurslar', icon: '📚' },
+      { id: 'tests', label: 'Testlar', icon: '📝' },
+      { id: 'results', label: 'Natijalar', icon: '📊' },
+      { id: 'cabinet', label: 'Kabinet', icon: '👤' }
+    ];
+
+    function renderNavigation() {
+      document.getElementById('auth-btn-text').textContent = currentProfile ? currentProfile.full_name : 'Kirish / Ro‘yxatdan o‘tish';
+      document.getElementById('top-nav').innerHTML = NAV.map(i => `
+        <button onclick="navigate('${i.id}')" class="px-4 py-2 rounded-full text-sm font-semibold ${state.route === i.id ? 'bg-[#edf4fc] text-[#0e355d]' : 'text-slate-600'}">${i.icon} ${i.label}</button>
+      `).join('');
+      document.getElementById('bottom-dock').innerHTML = NAV.map(i => `
+        <button onclick="navigate('${i.id}')" class="flex-1 flex flex-col items-center py-1 text-xs ${state.route === i.id ? 'text-[#1565c0] font-bold' : 'text-slate-600'}">
+          <span class="text-base">${i.icon}</span><span>${i.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function navigate(route, opts = {}) {
+      state.route = route;
+      if (opts.subjectFilter) state.subjectFilter = opts.subjectFilter;
+      if (opts.activeQuizLessonIndex !== undefined) {
+        state.activeQuizLessonIndex = opts.activeQuizLessonIndex;
+        state.quizSelectedOption = null;
+      }
+      renderNavigation();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHome() {
+      return `
+        <section class="hero-bg rounded-3xl p-7 sm:p-10 shadow-sm">
+          <h1 class="text-4xl sm:text-5xl font-black mb-3"><span class="text-[#0e355d]">Medik</span> <span class="text-[#0b8f47]">Talaba</span></h1>
+          <h2 class="text-xl sm:text-2xl font-extrabold mb-4">Biologiya va kimyodan milliy sertifikatga tayyorlaning!</h2>
+          <p class="text-slate-600 mb-6 max-w-lg">Video darslar, mavzulashtirilgan testlar va sinov imtihonlari — barchasi bir joyda.</p>
+          <button onclick="navigate('courses', { subjectFilter: 'Barchasi' })" class="btn-green text-white px-7 py-3.5 rounded-full font-bold">▶ O‘qishni boshlash →</button>
+        </section>
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+          <article class="card-bio rounded-3xl p-6 shadow-sm">
+            <h3 class="text-2xl font-extrabold mb-1">Biologiya</h3>
+            <p class="text-sm text-slate-600 mb-4">Mavzular, video darslar va testlar</p>
+            <button onclick="navigate('courses', { subjectFilter: 'Biologiya' })" class="btn-green text-white px-6 py-2.5 rounded-full font-bold text-sm">Kirish →</button>
+          </article>
+          <article class="card-chem rounded-3xl p-6 shadow-sm">
+            <h3 class="text-2xl font-extrabold mb-1">Kimyo</h3>
+            <p class="text-sm text-slate-600 mb-4">Darslar, masalalar va testlar</p>
+            <button onclick="navigate('courses', { subjectFilter: 'Kimyo' })" class="btn-navy text-white px-6 py-2.5 rounded-full font-bold text-sm">Kirish →</button>
+          </article>
+        </section>
+      `;
+    }
+
+    function renderCourses() {
+      const filters = ['Barchasi', 'Biologiya', 'Kimyo'];
+      const list = lessons.map((l, idx) => ({ ...l, _idx: idx })).filter(l => state.subjectFilter === 'Barchasi' || l.subject === state.subjectFilter);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2 class="text-2xl font-extrabold">Kurslar va darslar</h2>
+          <div class="flex gap-2 bg-white p-1.5 rounded-full border">
+            ${filters.map(f => `<button onclick="navigate('courses', { subjectFilter: '${f}' })" class="px-4 py-1.5 rounded-full text-sm font-semibold ${state.subjectFilter === f ? 'bg-[#0e355d] text-white' : 'text-slate-600'}">${f}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${list.map(l => `
+            <article class="bg-white rounded-3xl p-5 border shadow-sm flex flex-col">
+              <div class="flex justify-between mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#0b8f47]">${esc(l.subject)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">${esc(l.type)}</span>
+              </div>
+              <h3 class="text-lg font-extrabold mb-4 flex-1">${esc(l.title)}</h3>
+              <div class="flex gap-2 mt-auto">
