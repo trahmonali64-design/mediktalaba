@@ -1,15 +1,19 @@
 {
   "name": "Medik Talaba — O‘quv Platformasi",
   "short_name": "Medik Talaba",
-  "start_url": "./index.html",
+  "description": "Biologiya va kimyodan milliy sertifikatga tayyorlovchi mobil o‘quv platformasi",
+  "start_url": "/mediktalaba/",
+  "scope": "/mediktalaba/",
   "display": "standalone",
-  "background_color": "#f4f8fc",
+  "orientation": "portrait",
+  "background_color": "#eef5fc",
   "theme_color": "#0e355d",
   "icons": [
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
