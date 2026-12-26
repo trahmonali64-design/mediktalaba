@@ -377,16 +377,20 @@
         } else {
           const statusTxt = myProf?.is_approved ? '✅ Pullik obuna faol' : '⏳ Oddiy tarif (Pullik testlar yopiq)';
           c.append(el('h3', {}, myProf?.full_name || user.user.email), el('p', { style: 'margin:6px 0;color:#475569' }, user.user.email), el('p', { style: 'margin-bottom:14px;font-weight:700' }, statusTxt));
-          const adm = el('button', { class: 'btn' }, '⚙️ Admin panel (Tasdiqlash va Darslar)');
-          adm.onclick = () => go('admin');
+                   if (user.user.email === 'trahmonali64@gmail.com') {
+            const adm = el('button', { class: 'btn' }, '⚙️ Admin panel (Tasdiqlash va Darslar)');
+            adm.onclick = () => go('admin');
+            c.appendChild(adm);
+          }
           const outB = el('button', { class: 'btn l' }, 'Chiqish');
           outB.onclick = () => out();
-          c.append(adm, outB);
+          c.appendChild(outB);
+
         }
         app.appendChild(c);
       }
       else if (st.r === 'admin') {
-        if (!user) return go('cabinet');
+                if (!user || user.user.email !== 'trahmonali64@gmail.com') return go('cabinet');
         const uCard = el('div', { class: 'card' });
         uCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '👥 Foydalanuvchilarni tasdiqlash va Bloklangan testlarni ochish'));
         profiles.forEach(p => {
