@@ -367,3 +367,120 @@
         app.appendChild(tc);
 
         if (user) {
+          app.appendChild(el('h3', { style: 'margin:12px 0' }, 'Mening natijalarim (' + results.length + ')'));
+          results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ O‘tdi' : '❌ Bloklangan'))));
+        }
+      }
+
+      else if (st.r === 'cabinet') {
+        const c = el('div', { class: 'card' });
+        if (!user) {
+          c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Kabinetga kirish / Ro‘yxatdan o‘tish'));
+          const fn = el('input', { id: 'fn', placeholder: 'Ism familiya (ro‘yxatdan o‘tishda)' });
+          const em = el('input', { id: 'em', type: 'email', placeholder: 'Email manzil' });
+          const pw = el('input', { id: 'pw', type: 'password', placeholder: 'Parol (kamida 6 belgi)' });
+          const b1 = el('button', { class: 'btn' }, 'Kirish');
+          b1.onclick = () => login(false);
+          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish');
+          b2.onclick = () => login(true);
+          c.append(fn, em, pw, b1, b2);
+        } else {
+          const statusTxt = myProf?.is_approved ? '✅ Pullik obuna faol' : '⏳ Oddiy tarif (Pullik testlar yopiq)';
+          c.append(el('h3', {}, myProf?.full_name || user.user.email), el('p', { style: 'margin:6px 0;color:#475569' }, user.user.email), el('p', { style: 'margin-bottom:14px;font-weight:700' }, statusTxt));
+          const adm = el('button', { class: 'btn' }, '⚙️ Admin panel (Tasdiqlash va Darslar)');
+          adm.onclick = () => go('admin');
+          const outB = el('button', { class: 'btn l' }, 'Chiqish');
+          outB.onclick = () => out();
+          c.append(adm, outB);
+        }
+        app.appendChild(c);
+      }
+
+      else if (st.r === 'admin') {
+        if (!user) return go('cabinet');
+        const uCard = el('div', { class: 'card' });
+        uCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '👥 Foydalanuvchilarni tasdiqlash va Bloklangan testlarni ochish'));
+        profiles.forEach(p => {
+          const lockedCnt = Array.isArray(p.locked_tests) ? p.locked_tests.length : 0;
+          const row = el('div', { style: 'padding:10px 0;border-bottom:1px solid #e2e8f0' });
+          row.appendChild(el('p', { style: 'font-weight:700' }, (p.full_name || 'Talaba') + ' (' + (p.is_approved ? '✅ Tasdiqlangan' : '❌ Tasdiqlanmagan') + ')'));
+          const bApp = el('button', { class: p.is_approved ? 'btn l' : 'btn g' }, p.is_approved ? 'Ruxsatni o‘chirish' : '✅ Pullik ruxsat berish');
+          bApp.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ is_approved: !p.is_approved }) }); sync(); };
+          row.appendChild(bApp);
+          if (lockedCnt > 0) {
+            const bUnl = el('button', { class: 'btn w' }, '🔓 Bloklangan testlarni ochish (' + lockedCnt + ' ta)');
+            bUnl.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: new Array() }) }); alert('Qayta topshirish ochildi!'); sync(); };
+            row.appendChild(bUnl);
+          }
+          uCard.appendChild(row);
+        });
+
+        const dCard = el('div', { class: 'card' });
+        dCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '➕ Yangi dars / Milliy sertifikat testi qo‘shish'));
+        const f = el('form');
+        const s1 = el('select', { name: 'subject' });
+        new Array('Biologiya', 'Kimyo').forEach(v => s1.appendChild(el('option', { value: v }, v)));
+        const sCat = el('select', { name: 'category' });
+        new Array('Mavzulashtirilgan', 'Milliy sertifikat').forEach(v => sCat.appendChild(el('option', { value: v }, v)));
+        const s2 = el('select', { name: 'type' });
+        new Array('Bepul', 'Pullik').forEach(v => s2.appendChild(el('option', { value: v }, v)));
+        const i1 = el('input', { name: 'title', placeholder: 'Mavzu yoki imtihon nomi', required: 'true' });
+        const i2 = el('input', { name: 'url', placeholder: 'YouTube video havolasi (ixtiyoriy)' });
+        const tArea = el('textarea', { name: 'bulk', rows: '5', required: 'true', placeholder: 'Savol | Javob A | Javob B | Javob C | To‘g‘ri javob raqami (0, 1 yoki 2)' });
+        const sb = el('button', { class: 'btn g', type: 'submit' }, 'Bazaga saqlash');
+        f.append(s1, sCat, s2, i1, i2, tArea, sb);
+        f.onsubmit = addBulkLesson;
+        dCard.appendChild(f);
+        app.append(uCard, dCard);
+      }
+    }
+
+    async function addBulkLesson(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      const lines = d.bulk.split('\n').map(x => x.trim()).filter(Boolean);
+      const qList = lines.map(line => {
+        const parts = line.split('|').map(x => x.trim());
+        return { q: parts.at(0) || 'Savol', options: new Array(parts.at(1) || 'A', parts.at(2) || 'B', parts.at(3) || 'C'), correct: Number(parts.at(4) || 0) };
+      });
+      if (!qList.length) return alert('Kamida 1 ta savol kiriting!');
+      const res = await api('/rest/v1/lessons', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: d.subject, category: d.category, title: d.title, url: d.url, type: d.type,
+          question: qList.at(0).q, options: qList.at(0).options, correct: qList.at(0).correct, questions: qList
+        })
+      });
+      if (!res.ok) return alert('Saqlashda xatolik yuz berdi');
+      alert('Muvaffaqiyatli saqlandi!');
+      await sync();
+      go('courses');
+    }
+
+    async function login(isUp) {
+      const email = document.getElementById('em').value.trim();
+      const password = document.getElementById('pw').value;
+      const fullName = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+      if (!email || password.length < 6) return alert('Email va kamida 6 belgili parol kiriting!');
+      const res = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!res.ok) return alert(res.data?.msg || res.data?.error_description || 'Xatolik!');
+      user = res.data.access_token ? res.data : { user: res.data.user, access_token: res.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, full_name: fullName, points: 0, is_approved: false, locked_tests: new Array() }) });
+      await sync();
+      go('cabinet');
+    }
+
+    function out() {
+      user = null;
+      myProf = null;
+      results = new Array();
+      localStorage.removeItem('mt_u');
+      go('home');
+    }
+
+    draw();
+    sync();
+  </script>
+</body>
+</html>
