@@ -156,8 +156,8 @@
       const body = document.getElementById('vBody');
       body.innerHTML = '';
       let embed = url;
-      if (url.includes('watch?v=')) embed = 'https://' + 'https://youtube.com' + url.split('watch?v=').at(1).split('&').at(0);
-      else if (url.includes('youtu.be/')) embed = 'https://' + 'https://youtube.com' + url.split('youtu.be/').at(1).split('?').at(0);
+      if (url.includes('watch?v=')) embed = 'https://' + 'https://www.youtube.com/embed/' + url.split('watch?v=').at(1).split('&').at(0);
+      else if (url.includes('youtu.be/')) embed = 'https://' + 'https://'www.youtube.com/embed/' + url.split('youtu.be/').at(1).split('?').at(0);
       const ifr = el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' });
       body.appendChild(ifr);
       document.getElementById('vModal').style.display = 'flex';
@@ -166,3 +166,204 @@
     function startTest(lesson) {
       if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
       if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) {
+        return alert('🔒 Bu pullik test! Ochish uchun to‘lov qiling va Admin tasdiqlashini kuting.');
+      }
+      const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
+      if (locked.includes(lesson.id)) {
+        return alert('🚫 Siz bu testdan 70% dan past natija olgansiz! Qayta ishlash uchun to‘lov qiling va admin ruxsatini kuting.');
+      }
+      st.qId = lesson.id;
+      st.answers = {};
+      st.submitted = false;
+      st.sec = lesson.category === 'Milliy sertifikat' ? 2700 : 900;
+      go('quiz');
+      st.tmr = setInterval(() => {
+        st.sec--;
+        const tEl = document.getElementById('timer');
+        if (tEl) tEl.textContent = Math.floor(st.sec / 60) + ':' + String(st.sec % 60).padStart(2, '0');
+        if (st.sec <= 0) finishQuiz(lesson);
+      }, 1000);
+    }
+
+    async function finishQuiz(lesson) {
+      if (st.submitted) return;
+      if (st.tmr) { clearInterval(st.tmr); st.tmr = null; }
+      st.submitted = true;
+      let okCount = 0;
+      lesson.questions.forEach((q, idx) => { if (st.answers[idx] === q.correct) okCount++; });
+      const total = lesson.questions.length;
+      const pct = Math.round((okCount / total) * 100);
+      const passed = pct >= 70;
+
+      if (user && user.user && myProf) {
+        await api('/rest/v1/results', {
+          method: 'POST',
+          body: JSON.stringify({
+            user_id: user.user.id, subject: lesson.subject, title: lesson.title + ' (' + pct + '%)',
+            question: total + ' ta savol', answer: okCount + ' ta to‘g‘ri', correct_text: passed ? 'O‘tdi (≥70%)' : 'Qayta topshirish bloklandi (<70%)',
+            ok: passed, score: okCount, total
+          })
+        });
+        if (!passed) {
+          const curLocked = Array.isArray(myProf.locked_tests) ? myProf.locked_tests : new Array();
+          if (!curLocked.includes(lesson.id)) curLocked.push(lesson.id);
+          await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: curLocked }) });
+        } else {
+          const newPts = (myProf.points || 0) + okCount * 10;
+          await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ points: newPts }) });
+        }
+        await sync();
+      }
+      draw();
+    }
+
+    function draw() {
+      document.getElementById('ubtn').textContent = myProf ? myProf.full_name : (user?.user ? user.user.email.split('@').at(0) : 'Kirish');
+      const dock = document.getElementById('dock');
+      dock.innerHTML = '';
+      new Array(
+        new Array('home', '🏠 Bosh sahifa'),
+        new Array('courses', '📚 Darslar'),
+        new Array('cert', '🎓 Sertifikat'),
+        new Array('results', '🏆 Reyting'),
+        new Array('cabinet', '👤 Kabinet')
+      ).forEach(([id, lb]) => {
+        const b = el('button', { class: st.r === id ? 'on' : '' }, lb);
+        b.onclick = () => go(id);
+        dock.appendChild(b);
+      });
+
+      const app = document.getElementById('app');
+      app.innerHTML = '';
+
+      if (st.r === 'home') {
+        const hero = el('div', { class: 'hero' });
+        const left = el('div');
+        left.append(
+          el('h1', { style: 'font-size:32px;margin-bottom:8px' }, 'Medik Talaba'),
+          el('p', { style: 'margin-bottom:14px;color:#475569' }, 'Biologiya va kimyodan milliy sertifikatga tayyorlaning! Video darslar, testlar va sinov imtihonlari.')
+        );
+        const b1 = el('button', { class: 'btn g' }, '▶ O‘qishni boshlash →');
+        b1.onclick = () => go('courses', { f: 'Barchasi' });
+        const b2 = el('button', { class: 'btn' }, '🎓 Milliy sertifikat sinovi');
+        b2.onclick = () => go('cert');
+        left.append(b1, b2);
+        hero.appendChild(left);
+
+        const grid = el('div', { class: 'grid' });
+        const cBio = el('div', { class: 'card bio' });
+        cBio.append(el('h3', {}, 'Biologiya'), el('p', { style: 'margin:8px 0 12px;color:#475569' }, 'Video darslar, masalalar va testlar'));
+        const bb = el('button', { class: 'btn g' }, 'Kirish →');
+        bb.onclick = () => go('courses', { f: 'Biologiya' });
+        cBio.appendChild(bb);
+
+        const cChem = el('div', { class: 'card chem' });
+        cChem.append(el('h3', {}, 'Kimyo'), el('p', { style: 'margin:8px 0 12px;color:#475569' }, 'Nazariy ma’lumotlar, masalalar va sinovlar'));
+        const bc = el('button', { class: 'btn' }, 'Kirish →');
+        bc.onclick = () => go('courses', { f: 'Kimyo' });
+        cChem.appendChild(bc);
+
+        grid.append(cBio, cChem);
+        app.append(hero, grid);
+      }
+
+      else if (st.r === 'courses' || st.r === 'cert') {
+        const isCert = st.r === 'cert';
+        const bar = el('div', { style: 'margin-bottom:14px' });
+        if (!isCert) {
+          new Array('Barchasi', 'Biologiya', 'Kimyo').forEach(x => {
+            const b = el('button', { class: st.f === x ? 'btn' : 'btn l' }, x);
+            b.onclick = () => go('courses', { f: x });
+            bar.appendChild(b);
+          });
+        } else {
+          bar.appendChild(el('h2', {}, '🎓 Milliy sertifikat sinov imtihonlari (45 daqiqa)'));
+        }
+
+        const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
+        const filtered = lessons.filter(l => isCert ? l.category === 'Milliy sertifikat' : (st.f === 'Barchasi' || l.subject === st.f));
+
+        const grid = el('div', { class: 'grid' });
+        filtered.forEach(l => {
+          const isLocked = locked.includes(l.id);
+          const isPaidLocked = l.type === 'Pullik' && (!myProf || !myProf.is_approved);
+          const c = el('div', { class: 'card' });
+          c.append(
+            el('span', { class: 'badge' }, l.subject),
+            el('span', { class: l.type === 'Pullik' ? 'badge b-paid' : 'badge' }, l.type),
+            el('span', { class: 'badge b-cert' }, l.category || 'Mavzulashtirilgan'),
+            el('h3', { style: 'margin:6px 0 10px' }, l.title)
+          );
+
+          if (isPaidLocked) {
+            c.appendChild(el('p', { style: 'color:#b45309;font-size:13px;font-weight:600' }, '🔒 Pullik dars — kirish uchun adminga murojaat qiling'));
+          } else {
+            if (l.url) {
+              const vb = el('button', { class: 'btn l' }, '▶️ Video dars');
+              vb.onclick = () => openVideo(l.title, l.url);
+              c.appendChild(vb);
+            }
+            if (isLocked) {
+              c.appendChild(el('p', { style: 'color:#dc2626;font-size:13px;font-weight:700;margin-top:6px' }, '🚫 70% dan past natija! Qayta ishlash uchun to‘lov qiling.'));
+            } else {
+              const tb = el('button', { class: 'btn g' }, '📝 Testni boshlash (' + l.questions.length + ' savol) →');
+              tb.onclick = () => startTest(l);
+              c.appendChild(tb);
+            }
+          }
+          grid.appendChild(c);
+        });
+        app.append(bar, grid);
+      }
+
+      else if (st.r === 'quiz') {
+        const lesson = lessons.find(x => x.id === st.qId);
+        if (!lesson) return go('courses');
+        const c = el('div', { class: 'card' });
+        const top = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:14px' });
+        const bk = el('button', { class: 'btn l' }, '← Bekor qilish');
+        bk.onclick = () => go('courses');
+        const tm = el('b', { id: 'timer', style: 'background:#fef3c7;padding:6px 12px;border-radius:99px' }, Math.floor(st.sec / 60) + ':' + String(st.sec % 60).padStart(2, '0'));
+        top.append(bk, tm);
+        c.append(top, el('h2', { style: 'margin-bottom:16px' }, lesson.title));
+
+        let okCount = 0;
+        lesson.questions.forEach((q, qIdx) => {
+          if (st.answers[qIdx] === q.correct) okCount++;
+          const qBox = el('div', { style: 'margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e2e8f0' });
+          qBox.appendChild(el('h4', { style: 'margin-bottom:10px' }, (qIdx + 1) + '. ' + q.q));
+          q.options.forEach((optText, oIdx) => {
+            const chosen = st.answers[qIdx] === oIdx;
+            let style = chosen ? 'border-color:#0e355d;background:#e0f2fe' : '';
+            if (st.submitted) {
+              if (oIdx === q.correct) style = 'border-color:#16a34a;background:#dcfce7';
+              else if (chosen) style = 'border-color:#dc2626;background:#fee2e2';
+            }
+            const ob = el('button', { class: 'opt', style }, optText);
+            if (!st.submitted) ob.onclick = () => { st.answers[qIdx] = oIdx; draw(); };
+            qBox.appendChild(ob);
+          });
+          c.appendChild(qBox);
+        });
+
+        if (!st.submitted) {
+          const fin = el('button', { class: 'btn g', style: 'width:100%;justify-content:center;padding:14px' }, '✅ Testni yakunlash va natijani ko‘rish');
+          fin.onclick = () => finishQuiz(lesson);
+          c.appendChild(fin);
+        } else {
+          const pct = Math.round((okCount / lesson.questions.length) * 100);
+          const passed = pct >= 70;
+          const resBox = el('div', { class: 'card', style: passed ? 'background:#dcfce7;border-color:#16a34a' : 'background:#fee2e2;border-color:#dc2626' });
+          resBox.appendChild(el('p', { style: 'font-weight:700' }, 'Natija: ' + okCount + ' / ' + lesson.questions.length + ' (' + pct + '%) — ' + (passed ? '🎉 O‘tdi (≥70%)' : '🚫 70% dan past! Qayta topshirish bloklandi.')));
+          c.appendChild(resBox);
+        }
+        app.appendChild(c);
+      }
+
+      else if (st.r === 'results') {
+        const tc = el('div', { class: 'card' });
+        tc.appendChild(el('h3', { style: 'margin-bottom:10px' }, '🏆 Umumiy talabalar reytingi'));
+        profiles.forEach((p, i) => tc.appendChild(el('p', { style: 'padding:5px 0;border-bottom:1px solid #f1f5f9' }, (i + 1) + '. ' + (p.full_name || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
+        app.appendChild(tc);
+
+        if (user) {
