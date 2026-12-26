@@ -256,17 +256,14 @@
         const bb = el('button', { class: 'btn g' }, 'Kirish →');
         bb.onclick = () => go('courses', { f: 'Biologiya' });
         cBio.appendChild(bb);
-
         const cChem = el('div', { class: 'card chem' });
         cChem.append(el('h3', {}, 'Kimyo'), el('p', { style: 'margin:8px 0 12px;color:#475569' }, 'Nazariy ma’lumotlar, masalalar va sinovlar'));
         const bc = el('button', { class: 'btn' }, 'Kirish →');
         bc.onclick = () => go('courses', { f: 'Kimyo' });
         cChem.appendChild(bc);
-
         grid.append(cBio, cChem);
         app.append(hero, grid);
       }
-
       else if (st.r === 'courses' || st.r === 'cert') {
         const isCert = st.r === 'cert';
         const bar = el('div', { style: 'margin-bottom:14px' });
@@ -279,10 +276,8 @@
         } else {
           bar.appendChild(el('h2', {}, '🎓 Milliy sertifikat sinov imtihonlari (45 daqiqa)'));
         }
-
         const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
         const filtered = lessons.filter(l => isCert ? l.category === 'Milliy sertifikat' : (st.f === 'Barchasi' || l.subject === st.f));
-
         const grid = el('div', { class: 'grid' });
         filtered.forEach(l => {
           const isLocked = locked.includes(l.id);
@@ -294,7 +289,6 @@
             el('span', { class: 'badge b-cert' }, l.category || 'Mavzulashtirilgan'),
             el('h3', { style: 'margin:6px 0 10px' }, l.title)
           );
-
           if (isPaidLocked) {
             c.appendChild(el('p', { style: 'color:#b45309;font-size:13px;font-weight:600' }, '🔒 Pullik dars — kirish uchun adminga murojaat qiling'));
           } else {
@@ -315,7 +309,6 @@
         });
         app.append(bar, grid);
       }
-
       else if (st.r === 'quiz') {
         const lesson = lessons.find(x => x.id === st.qId);
         if (!lesson) return go('courses');
@@ -345,7 +338,6 @@
           });
           c.appendChild(qBox);
         });
-
         if (!st.submitted) {
           const fin = el('button', { class: 'btn g', style: 'width:100%;justify-content:center;padding:14px' }, '✅ Testni yakunlash va natijani ko‘rish');
           fin.onclick = () => finishQuiz(lesson);
@@ -359,19 +351,16 @@
         }
         app.appendChild(c);
       }
-
       else if (st.r === 'results') {
         const tc = el('div', { class: 'card' });
         tc.appendChild(el('h3', { style: 'margin-bottom:10px' }, '🏆 Umumiy talabalar reytingi'));
         profiles.forEach((p, i) => tc.appendChild(el('p', { style: 'padding:5px 0;border-bottom:1px solid #f1f5f9' }, (i + 1) + '. ' + (p.full_name || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
-        app.appendChild(tc);
-
+        app.appendChild(tc)
         if (user) {
           app.appendChild(el('h3', { style: 'margin:12px 0' }, 'Mening natijalarim (' + results.length + ')'));
           results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ O‘tdi' : '❌ Bloklangan'))));
         }
       }
-
       else if (st.r === 'cabinet') {
         const c = el('div', { class: 'card' });
         if (!user) {
@@ -395,7 +384,6 @@
         }
         app.appendChild(c);
       }
-
       else if (st.r === 'admin') {
         if (!user) return go('cabinet');
         const uCard = el('div', { class: 'card' });
@@ -414,7 +402,6 @@
           }
           uCard.appendChild(row);
         });
-
         const dCard = el('div', { class: 'card' });
         dCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '➕ Yangi dars / Milliy sertifikat testi qo‘shish'));
         const f = el('form');
@@ -434,7 +421,6 @@
         app.append(uCard, dCard);
       }
     }
-
     async function addBulkLesson(e) {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target));
@@ -456,7 +442,6 @@
       await sync();
       go('courses');
     }
-
     async function login(isUp) {
       const email = document.getElementById('em').value.trim();
       const password = document.getElementById('pw').value;
@@ -470,7 +455,6 @@
       await sync();
       go('cabinet');
     }
-
     function out() {
       user = null;
       myProf = null;
@@ -478,7 +462,6 @@
       localStorage.removeItem('mt_u');
       go('home');
     }
-
     draw();
     sync();
   </script>
