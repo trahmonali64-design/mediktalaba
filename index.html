@@ -174,3 +174,134 @@
       } else if (st.r === 'results') {
         if (profiles.length) {
           const tc = el('div', { class: 'card' });
+          tc.appendChild(el('h3', { style: 'margin-bottom:8px' }, '🏆 Reyting'));
+          profiles.forEach((p, i) => tc.appendChild(el('p', {}, (i + 1) + '. ' + (p.full_name || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
+          app.appendChild(tc);
+        }
+        if (!user) {
+          const mc = el('div', { class: 'card' });
+          mc.appendChild(el('p', { style: 'margin-bottom:10px' }, 'Natijalarni ko‘rish uchun kabinetga kiring.'));
+          const b = el('button', { class: 'btn' }, 'Kabinetga o‘tish');
+          b.onclick = () => go('cabinet');
+          mc.appendChild(b);
+          app.appendChild(mc);
+        } else {
+          app.appendChild(el('h3', { style: 'margin:10px 0' }, 'Mening natijalarim (' + results.length + ')'));
+          results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ To‘g‘ri' : '❌ Noto‘g‘ri'))));
+        }
+      } else if (st.r === 'cabinet') {
+        const c = el('div', { class: 'card' });
+        if (!user) {
+          c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Kabinetga kirish'));
+          const fn = el('input', { id: 'fn', placeholder: 'Ism familiya (ro‘yxatdan o‘tishda)' });
+          const em = el('input', { id: 'em', type: 'email', placeholder: 'Email' });
+          const pw = el('input', { id: 'pw', type: 'password', placeholder: 'Parol (kamida 6 belgi)' });
+          const b1 = el('button', { class: 'btn' }, 'Kirish');
+          b1.onclick = () => login(false);
+          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish');
+          b2.onclick = () => login(true);
+          c.append(fn, em, pw, b1, b2);
+        } else {
+          c.appendChild(el('h3', {}, user.user.email), el('p', { style: 'margin:8px 0 12px' }, 'Ishlangan testlar: ' + results.length));
+          const adm = el('button', { class: 'btn' }, '⚙️ Admin panel');
+          adm.onclick = () => go('admin');
+          const outB = el('button', { class: 'btn l' }, 'Chiqish');
+          outB.onclick = () => out();
+          c.append(adm, outB);
+        }
+        app.appendChild(c);
+      } else if (st.r === 'admin') {
+        if (!user) return go('cabinet');
+        const c = el('div', { class: 'card' });
+        c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Yangi dars qo‘shish'));
+        const f = el('form');
+        const s1 = el('select', { name: 'subject' });
+        new Array('Biologiya', 'Kimyo').forEach(v => s1.appendChild(el('option', { value: v }, v)));
+        const s2 = el('select', { name: 'type' });
+        new Array('Bepul', 'Pullik').forEach(v => s2.appendChild(el('option', { value: v }, v)));
+        const i1 = el('input', { name: 'title', placeholder: 'Mavzu nomi', required: 'true' });
+        const i2 = el('input', { name: 'url', placeholder: 'Video havola (ixtiyoriy)' });
+        const i3 = el('input', { name: 'question', placeholder: 'Test savoli', required: 'true' });
+        const ia = el('input', { name: 'a', placeholder: 'Javob A', required: 'true' });
+        const ib = el('input', { name: 'b', placeholder: 'Javob B', required: 'true' });
+        const ic = el('input', { name: 'c', placeholder: 'Javob C', required: 'true' });
+        const s3 = el('select', { name: 'correct' });
+        new Array(new Array('0','To‘g‘ri: A'), new Array('1','To‘g‘ri: B'), new Array('2','To‘g‘ri: C')).forEach(([v, t]) => s3.appendChild(el('option', { value: v }, t)));
+        const sb = el('button', { class: 'btn g', type: 'submit' }, 'Saqlash');
+        f.append(s1, s2, i1, i2, i3, ia, ib, ic, s3, sb);
+        f.onsubmit = addL;
+        c.appendChild(f);
+
+        const lc = el('div', { class: 'card' });
+        lc.appendChild(el('h3', { style: 'margin-bottom:8px' }, 'Bazadagi darslar'));
+        lessons.forEach(l => {
+          const row = el('div', { style: 'padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center' });
+          row.appendChild(el('span', {}, l.subject + ' — ' + l.title));
+          if (l.id && l.id.length > 5) {
+            const db = el('button', { class: 'btn r' }, 'O‘chirish');
+            db.onclick = () => delL(l.id);
+            row.appendChild(db);
+          }
+          lc.appendChild(row);
+        });
+        app.append(c, lc);
+      }
+    }
+
+    async function ans(qi, oi) {
+      st.sel = oi;
+      const l = lessons.at(qi);
+      const ok = oi === l.correct;
+      draw();
+      if (user && user.user) {
+        await api('/rest/v1/results', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, subject: l.subject, title: l.title, question: l.question, answer: l.options.at(oi), correct_text: l.options.at(l.correct), ok, score: ok ? 1 : 0, total: 1 }) });
+        if (ok) {
+          const pts = results.filter(x => x.ok).length + 1;
+          await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ points: pts }) });
+        }
+        sync();
+      }
+    }
+
+    async function login(isUp) {
+      const email = document.getElementById('em').value.trim();
+      const password = document.getElementById('pw').value;
+      const fullName = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+      if (!email || password.length < 6) return alert('Email va kamida 6 belgili parol kiriting!');
+      const res = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!res.ok) return alert(res.data?.msg || res.data?.error_description || 'Xatolik!');
+      user = res.data.access_token ? res.data : { user: res.data.user, access_token: res.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, full_name: fullName, points: 0 }) });
+      await sync();
+      go('cabinet');
+    }
+
+    function out() {
+      user = null;
+      results = new Array();
+      localStorage.removeItem('mt_u');
+      go('home');
+    }
+
+    async function addL(e) {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      const res = await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: d.subject, title: d.title, url: d.url, type: d.type, question: d.question, options: new Array(d.a, d.b, d.c), correct: Number(d.correct) }) });
+      if (!res.ok) return alert('Saqlashda xatolik');
+      alert('Saqlandi!');
+      await sync();
+      go('courses');
+    }
+
+    async function delL(id) {
+      if (!confirm('O‘chirilsinmi?')) return;
+      await api('/rest/v1/lessons?id=eq.' + id, { method: 'DELETE' });
+      await sync();
+    }
+
+    draw();
+    sync();
+  </script>
+</body>
+</html>
