@@ -161,6 +161,16 @@
       if (!hasSubjectAccess(lesson.subject)) return 'Admin ushbu fanni tasdiqlamagan';
       if (user.user.email === ADMIN_EMAIL) return null;
       const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
+            const passed = Array.isArray(myProf?.passed_tests) ? myProf.passed_tests : new Array();
+      if (locked.includes(lesson.id)) return '🚫 70% dan past natija! Qayta ishlash uchun to‘lov qilib oching.';
+      if (isExpired(lesson) && !passed.includes(lesson.id)) return '⏰ Muddat (' + lesson.deadline_hours + ' soat) tugadi! Ochish uchun to‘lov qiling.';
+      const idx = subjectList.findIndex(x => x.id === lesson.id);
+      if (idx > 0 && !passed.includes(subjectList.at(idx - 1).id)) {
+        return '⛔ Avvalgi testdan ("' + subjectList.at(idx - 1).title + '") kamida 70% to‘plashingiz shart!';
+      }
+      return null;
+    }
+
           function startTest(lesson) {
       if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
       const subList = lessons.filter(x => x.subject === lesson.subject && x.category !== 'Elon');
@@ -610,7 +620,7 @@
       go('cabinet');
     }
 
-    function out() { user = null; myProf = null; results = new Array(); localStorage.removeItem('mt_u'); go('home'); }
+    function out() { user = null; myProf = null; results = new Array(); localStorage.removeItem('mt_u'); go('home'); 
     
     draw();
     sync();
