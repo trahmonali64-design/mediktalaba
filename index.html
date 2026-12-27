@@ -266,6 +266,21 @@
         pdfUrl = BASE + '/storage/v1/object/public/pdfs/' + fn;
       }
       const key = (d.answer_key || '').toUpperCase().replace(/[^ABCD1234]/g, '').replace(/1/g,'A').replace(/2/g,'B').replace(/3/g,'C').replace(/4/g,'D');
-  </script>
-</body>
-</html>
+      let qs = d.category === 'Elon' ? new Array({ q: d.bulk || d.title, options: new Array('OK'), correct: 0 }) : (pdfUrl && key ? key.split('').map((c, i) => ({ q: (i+1)+'-savol', options: new Array('A','B','C','D'), correct: {A:0,B:1,C:2,D:3}[c] })) : (d.bulk || '').split('\n').filter(Boolean).map(x => { const p = x.split('|'); return { q: p.at(0), options: new Array(p.at(1)||'A',p.at(2)||'B',p.at(3)||'C'), correct: Number(p.at(4)||0) }; }));
+      if (!qs.length) return alert('Ma’lumot kiriting!');
+      await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: d.subject, category: d.category, title: d.title, url: d.url, type: 'Bepul', deadline_hours: Number(d.deadline_hours||0), pdf_url: pdfUrl, answer_key: key, question: qs.at(0).q, options: qs.at(0).options, correct: qs.at(0).correct, questions: qs }) });
+      alert('Saqlandi!'); sync(); go('courses');
+    }
+
+    async function login(isUp) {
+      const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value, full_name = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+      const r = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!r.ok) return alert(r.data?.msg || 'Xato!');
+      user = r.data.access_token ? r.data : { user: r.data.user, access_token: r.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
+      sync(); go('cabinet');
+    }
+
+    draw(); sync();
+
