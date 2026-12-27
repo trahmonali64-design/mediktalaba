@@ -157,6 +157,14 @@
 
       if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) return '🔒 Pullik test! Ochish uchun to‘lov qiling.';
       if (locked.includes(lesson.id)) return '🚫 70% dan past natija! Qayta ishlash uchun to‘lov qilib oching.';
+            if (isExpired(lesson) && !passed.includes(lesson.id)) return '⏰ Muddat (' + lesson.deadline_hours + ' soat) tugadi! Ochish uchun to‘lov qiling.';
+      const idx = subjectList.findIndex(x => x.id === lesson.id);
+      if (idx > 0 && !passed.includes(subjectList.at(idx - 1).id)) {
+        return '⛔ Avvalgi testdan ("' + subjectList.at(idx - 1).title + '") kamida 70% to‘plashingiz shart!';
+      }
+      return null;
+    }
+
     function startTest(lesson) {
       if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
       const subList = lessons.filter(x => x.subject === lesson.subject && x.category !== 'Elon');
