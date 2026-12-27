@@ -497,6 +497,77 @@
       btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
       const fd = new FormData(e.target);
       const d = Object.fromEntries(fd);
+      const file = fd.get('pdfFile');
+      let pdfUrl = '';
+
+      if (file && file.size > 0) {
+        const fName = Date.now() + '.pdf';
+        const upRes = await fetch(BASE + '/storage/v1/object/pdfs/' + fName, {
+          method: 'POST',
+          headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': 'application/pdf' },
+          body: file
+        });
+        if (!upRes.ok) {
+          const errTxt = await upRes.text();
+          btn.disabled = false; btn.textContent = 'Bazaga saqlash';
+          return alert('PDF yuklashda xatolik: ' + errTxt);
+        }
+        pdfUrl = BASE + '/storage/v1/object/public/pdfs/' + fName;
+      }
+
+      const rawKey = (d.answer_key || '').toUpperCase().replace(/[^ABCD1234]/g, '');
+      const cleanKey = rawKey.replace(/1/g, 'A').replace(/2/g, 'B').replace(/3/g, 'C').replace(/4/g, 'D');
+      let qList = new Array();
+
+      if (d.category === 'Elon') {
+        qList = new Array({ q: d.bulk || d.title, options: new Array('OK'), correct: 0 });
+      } else if (pdfUrl && cleanKey.length > 0) {
+        const map = { A: 0, B: 1, C: 2, D: 3 };
+        qList = cleanKey.split('').map((ch, idx) => ({ q: (idx + 1) + '-savol (PDF)', options: new Array('A', 'B', 'C', 'D'), correct: map[ch] }));
+      } else {
+        const lines = (d.bulk || '').split('\n').map(x => x.trim()).filter(Boolean);
+        qList = lines.map(line => {
+          const parts = line.split('|').map(x => x.trim());
+          return { q: parts.at(0) || 'Savol', options: new Array(parts.at(1) || 'A', parts.at(2) || 'B', parts.at(3) || 'C'), correct: Number(parts.at(4) || 0) };
+        });
+      }
+
+      if (!qList.length) { btn.disabled = false; btn.textContent = 'Bazaga saqlash'; return alert('PDF + kalit yoki matnli savol kiriting!'); }
+
+      const res = await api('/rest/v1/lessons', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: d.subject, category: d.category, title: d.title, url: d.url, type: d.type,
+          deadline_hours: Number(d.deadline_hours || 0),
+          pdf_url: pdfUrl, answer_key: cleanKey,
+          question: qList.at(0).q, options: qList.at(0).options, correct: qList.at(0).correct, questions: qList
+        })
+      });
+      btn.disabled = false; btn.textContent = 'Bazaga saqlash';
+      if (!res.ok) return alert('Bazaga saqlashda xatolik!');
+      alert('Muvaffaqiyatli saqlandi!');
+      await sync();
+      go(d.category === 'Elon' ? 'home' : 'courses');
+    }
+
+    async function login(isUp) {
+      const email = document.getElementById('em').value.trim();
+      const password = document.getElementById('pw').value;
+      const fullName = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+      if (!email || password.length < 6) return alert('Email va kamida 6 belgili parol kiriting!');
+      const res = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!res.ok) return alert(res.data?.msg || res.data?.error_description || 'Xatolik!');
+      user = res.data.access_token ? res.data : { user: res.data.user, access_token: res.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name: fullName, points: 0, is_approved: false, locked_tests: new Array(), passed_tests: new Array() }) });
+      await sync();
+      go('cabinet');
+    }
+
+    function out() { user = null; myProf = null; results = new Array(); localStorage.removeItem('mt_u'); go('home'); }
+
+    draw();
+    sync();
   </script>
 </body>
 </html>
