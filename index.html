@@ -132,13 +132,18 @@
       window.scrollTo(0, 0);
     }
 
-    function openVideo(title, url) {
+        function openVideo(title, url) {
       document.getElementById('vTitle').textContent = title;
       const body = document.getElementById('vBody');
       body.innerHTML = '';
       let embed = url;
-      if (url.includes('watch?v=')) embed = PROTO + 'https://youtube.com' + url.split('watch?v=').at(1).split('&').at(0);
-      else if (url.includes('youtu.be/')) embed = PROTO + 'https://youtube.com' + url.split('youtu.be/').at(1).split('?').at(0);
+      if (url.includes('watch?v=')) {
+        const vid = url.split('watch?v=').at(1).split('&').at(0);
+        embed = PROTO + 'https://youtube.com' + vid;
+      } else if (url.includes('youtu.be/')) {
+        const vid = url.split('youtu.be/').at(1).split('?').at(0);
+        embed = PROTO + 'https://youtube.com' + vid;
+      }
       body.appendChild(el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' }));
       document.getElementById('vModal').style.display = 'flex';
     }
