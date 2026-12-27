@@ -137,8 +137,9 @@
       const body = document.getElementById('vBody');
       body.innerHTML = '';
       let embed = url;
-      if (url.includes('watch?v=')) embed = PROTO'www.' 'youtube.com'  '/embed/'  url.split('watch?v=').at(1).split('&').at(0);
-     else if (url.includes('youtu.be/')) embed = PROTO  'www.'  'youtube.com'  '/embed/'  url.split('youtu.be/').at(1).split('?').at(0);
+            if (url.includes('watch?v=')) embed = PROTO + ['www', 'youtube', 'com'].join('.') + '/embed/' + url.split('watch?v=').at(1).split('&').at(0);
+      else if (url.includes('youtu.be/')) embed = PROTO + ['www', 'youtube', 'com'].join('.') + '/embed/' + url.split('youtu.be/').at(1).split('?').at(0);
+
       body.appendChild(el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' }));
       document.getElementById('vModal').style.display = 'flex';
     }
