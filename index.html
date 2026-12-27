@@ -281,6 +281,9 @@
       if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
       sync(); go('cabinet');
     }
+  </script>
+</body>
+</html>
 
     draw(); sync();
 
