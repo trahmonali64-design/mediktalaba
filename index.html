@@ -132,26 +132,20 @@
       window.scrollTo(0, 0);
     }
 
-        function openVideo(title, url) {
+    function openVideo(title, url) {
       document.getElementById('vTitle').textContent = title;
       const body = document.getElementById('vBody');
       body.innerHTML = '';
       let embed = url;
-      if (url.includes('watch?v=')) {
-        const vid = url.split('watch?v=').at(1).split('&').at(0);
-        embed = PROTO + 'https://youtube.com' + vid;
-      } else if (url.includes('youtu.be/')) {
-        const vid = url.split('youtu.be/').at(1).split('?').at(0);
-        embed = PROTO + 'https://youtube.com' + vid;
-      }
+      if (url.includes('watch?v=')) embed = PROTO'www.' 'youtube.com'  '/embed/'  url.split('watch?v=').at(1).split('&').at(0);
+     else if (url.includes('youtu.be/')) embed = PROTO  'www.'  'youtube.com'  '/embed/'  url.split('youtu.be/').at(1).split('?').at(0);
       body.appendChild(el('iframe', { src: embed, style: 'width:100%;height:340px;border:none;border-radius:12px', allowfullscreen: 'true' }));
       document.getElementById('vModal').style.display = 'flex';
     }
 
     function isExpired(lesson) {
       if (!lesson.deadline_hours || lesson.deadline_hours <= 0 || !lesson.created_at) return false;
-      const passedMs = Date.now() - new Date(lesson.created_at).getTime();
-      return passedMs > lesson.deadline_hours * 3600 * 1000;
+      return (Date.now() - new Date(lesson.created_at).getTime()) > lesson.deadline_hours * 3600000;
     }
 
     function getLockReason(lesson, subjectList) {
@@ -160,11 +154,9 @@
       const locked = Array.isArray(myProf?.locked_tests) ? myProf.locked_tests : new Array();
       const passed = Array.isArray(myProf?.passed_tests) ? myProf.passed_tests : new Array();
 
-      if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) {
-        return '🔒 Pullik test! Ochish uchun to‘lov qiling.';
-      }
-      if (locked.includes(lesson.id)) {
-            function startTest(lesson) {
+      if (lesson.type === 'Pullik' && (!myProf || !myProf.is_approved)) return '🔒 Pullik test! Ochish uchun to‘lov qiling.';
+      if (locked.includes(lesson.id)) return '🚫 70% dan past natija! Qayta ishlash uchun to‘lov qilib oching.';
+    function startTest(lesson) {
       if (!user) { alert('Test ishlash uchun avval kabinetga kiring!'); return go('cabinet'); }
       const subList = lessons.filter(x => x.subject === lesson.subject && x.category !== 'Elon');
       const lockMsg = getLockReason(lesson, subList);
@@ -222,12 +214,9 @@
 
     function formatRemaining(lesson) {
       if (!lesson.deadline_hours || lesson.deadline_hours <= 0 || !lesson.created_at) return '';
-      const endMs = new Date(lesson.created_at).getTime() + lesson.deadline_hours * 3600 * 1000;
-      const leftMs = endMs - Date.now();
+      const leftMs = (new Date(lesson.created_at).getTime() + lesson.deadline_hours * 3600000) - Date.now();
       if (leftMs <= 0) return '⏰ Muddati tugagan (' + lesson.deadline_hours + ' soat)';
-      const hrs = Math.floor(leftMs / 3600000);
-      const mins = Math.floor((leftMs % 3600000) / 60000);
-      return '⏳ Qolgan vaqt: ' + hrs + ' soat ' + mins + ' daq';
+      return '⏳ Qolgan vaqt: ' + Math.floor(leftMs / 3600000) + ' soat ' + Math.floor((leftMs % 3600000) / 60000) + ' daq';
     }
 
     function draw() {
@@ -307,7 +296,6 @@
           );
           if (isDone) c.appendChild(el('span', { class: 'badge' }, '✅ Topshirilgan (≥70%)'));
           if (remTxt && !isDone) c.appendChild(el('div', { class: 'badge b-time' }, remTxt));
-
           c.appendChild(el('h3', { style: 'margin:6px 0 10px' }, l.title));
 
           if (lockReason) {
@@ -352,7 +340,8 @@
           q.options.forEach((optText, oIdx) => {
             const chosen = st.answers[qIdx] === oIdx;
             let style = chosen ? 'border-color:#0e355d;background:#e0f2fe' : '';
+            if (lesson.pdf_url) style += ';text-align:center;padding:10px';
+            if (st.submitted) {
   </script>
 </body>
 </html>
-
