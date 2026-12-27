@@ -361,12 +361,13 @@
           if (isDone) c.appendChild(el('span', { class: 'badge' }, '✅ Topshirilgan (≥70%)'));
           if (remTxt && !isDone) c.appendChild(el('div', { class: 'badge b-time' }, remTxt));
           c.appendChild(el('h3', { style: 'margin:6px 0 10px' }, l.title));
-                      if (!lockReason.startsWith('⛔')) {
-                          if (!lockReason.startsWith('⛔')) {
+                               if (lockReason) {
+            c.appendChild(el('p', { style: 'color:#dc2626;font-size:13px;font-weight:700' }, lockReason));
+            if (!lockReason.startsWith('⛔')) {
               c.appendChild(el('div', { class: 'pay-box' }, '💳 Qayta ochish narxi: ' + payConfig.price + ' | Karta: ' + payConfig.card));
             }
-
           } else {
+
             if (l.url) {
               const vb = el('button', { class: 'btn l' }, '▶️ Video dars');
               vb.onclick = () => openVideo(l.title, l.url);
@@ -621,7 +622,7 @@
     }
 
         function out() { user = null; myProf = null; results = new Array(); localStorage.removeItem('mt_u'); go('home'); }
-    }
+    
 
     draw();
     sync();
