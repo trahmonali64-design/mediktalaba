@@ -352,10 +352,10 @@
           if (remTxt && !isDone) c.appendChild(el('div', { class: 'badge b-time' }, remTxt));
           c.appendChild(el('h3', { style: 'margin:6px 0 10px' }, l.title));
                       if (!lockReason.startsWith('⛔')) {
-              const pBox = el('div', { class: 'pay-box' });
-              pBox.textContent = '💳 Qayta ochish narxi: ' + payConfig.price + ' | Karta: ' + payConfig.card + ' — To‘lov qilgach admin ochib beradi.';
-              c.appendChild(pBox);
+                          if (!lockReason.startsWith('⛔')) {
+              c.appendChild(el('div', { class: 'pay-box' }, '💳 Qayta ochish narxi: ' + payConfig.price + ' | Karta: ' + payConfig.card));
             }
+
           } else {
             if (l.url) {
               const vb = el('button', { class: 'btn l' }, '▶️ Video dars');
