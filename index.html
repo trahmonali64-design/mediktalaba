@@ -342,6 +342,152 @@
             let style = chosen ? 'border-color:#0e355d;background:#e0f2fe' : '';
             if (lesson.pdf_url) style += ';text-align:center;padding:10px';
             if (st.submitted) {
+               if (oIdx === q.correct) style += ';border-color:#16a34a;background:#dcfce7';
+              else if (chosen) style += ';border-color:#dc2626;background:#fee2e2';
+            }
+            const ob = el('button', { class: 'opt', style }, optText);
+            if (!st.submitted) ob.onclick = () => { st.answers[qIdx] = oIdx; draw(); };
+            rowOpts.appendChild(ob);
+          });
+          qBox.appendChild(rowOpts);
+          c.appendChild(qBox);
+        });
+        if (!st.submitted) {
+          const fin = el('button', { class: 'btn g', style: 'width:100%;justify-content:center;padding:14px' }, '✅ Testni yakunlash');
+          fin.onclick = () => finishQuiz(lesson);
+          c.appendChild(fin);
+        } else {
+          const pct = Math.round((okCount / lesson.questions.length) * 100);
+          const passed = pct >= 70;
+          const resBox = el('div', { class: 'card', style: passed ? 'background:#dcfce7;border-color:#16a34a' : 'background:#fee2e2;border-color:#dc2626' });
+          resBox.appendChild(el('p', { style: 'font-weight:700' }, 'Natija: ' + okCount + ' / ' + lesson.questions.length + ' (' + pct + '%) — ' + (passed ? '🎉 O‘tdi (≥70%)' : '🚫 70% dan past! Keyingi testga o‘tish va qayta topshirish bloklandi. To‘lov narxi: ' + payConfig.price)));
+          c.appendChild(resBox);
+        }
+        app.appendChild(c);
+      }
+      else if (st.r === 'results') {
+        const tc = el('div', { class: 'card' });
+        tc.appendChild(el('h3', { style: 'margin-bottom:10px' }, '🏆 Umumiy talabalar reytingi'));
+        profiles.forEach((p, i) => tc.appendChild(el('p', { style: 'padding:5px 0;border-bottom:1px solid #f1f5f9' }, (i + 1) + '. ' + (p.full_name || p.email || 'Talaba') + ' — ' + (p.points || 0) + ' ball')));
+        app.appendChild(tc);
+        if (user) {
+          const bioR = results.filter(x => x.subject === 'Biologiya');
+          const chemR = results.filter(x => x.subject === 'Kimyo');
+          const bioPct = bioR.length ? Math.round((bioR.filter(x => x.ok).length / bioR.length) * 100) : 0;
+          const chemPct = chemR.length ? Math.round((chemR.filter(x => x.ok).length / chemR.length) * 100) : 0;
+          const statCard = el('div', { class: 'card' });
+          statCard.append(
+            el('h3', { style: 'margin-bottom:8px' }, '📊 Shaxsiy fan statistikasi'),
+            el('p', {}, '🧬 Biologiya: ' + bioR.length + ' ta test (' + bioPct + '% muvaffaqiyat)'),
+            el('p', {}, '🧪 Kimyo: ' + chemR.length + ' ta test (' + chemPct + '% muvaffaqiyat)')
+          );
+          app.appendChild(statCard);
+          results.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ O‘tdi' : '❌ Bloklangan'))));
+        }
+      }
+      else if (st.r === 'cabinet') {
+        const c = el('div', { class: 'card' });
+        if (!user) {
+          c.appendChild(el('h3', { style: 'margin-bottom:10px' }, 'Kabinetga kirish / Ro‘yxatdan o‘tish'));
+          const fn = el('input', { id: 'fn', placeholder: 'Ism familiya (ro‘yxatdan o‘tishda)' });
+          const em = el('input', { id: 'em', type: 'email', placeholder: 'Email manzil' });
+          const pw = el('input', { id: 'pw', type: 'password', placeholder: 'Parol (kamida 6 belgi)' });
+          const b1 = el('button', { class: 'btn' }, 'Kirish');
+          b1.onclick = () => login(false);
+          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish');
+          b2.onclick = () => login(true);
+          c.append(fn, em, pw, b1, b2);
+        } else {
+          const statusTxt = myProf?.is_approved ? '✅ Pullik obuna faol' : '⏳ Oddiy tarif (Pullik testlar yopiq)';
+          c.append(el('h3', {}, myProf?.full_name || user.user.email), el('p', { style: 'margin:6px 0;color:#475569' }, user.user.email), el('p', { style: 'margin-bottom:14px;font-weight:700' }, statusTxt));
+          if (user.user.email === ADMIN_EMAIL) {
+            const adm = el('button', { class: 'btn' }, '⚙️ Admin panel');
+            adm.onclick = () => go('admin');
+            c.appendChild(adm);
+          }
+          const outB = el('button', { class: 'btn l' }, 'Chiqish');
+          outB.onclick = () => out();
+          c.appendChild(outB);
+        }
+        app.appendChild(c);
+      }
+      else if (st.r === 'admin') {
+        if (!user || user.user.email !== ADMIN_EMAIL) return go('cabinet');
+
+        const payCard = el('div', { class: 'card', style: 'background:#fffbeb;border-color:#fcd34d' });
+        payCard.appendChild(el('h3', { style: 'margin-bottom:8px' }, '💳 To‘lov narxi va karta sozlamalari'));
+        const pPrice = el('input', { id: 'cfgPrice', value: payConfig.price, placeholder: 'Qayta ochish narxi (Masalan: 20 000 so‘m)' });
+        const pCard = el('input', { id: 'cfgCard', value: payConfig.card, placeholder: 'Karta raqami va ism' });
+        const pSave = el('button', { class: 'btn w' }, 'Narx va kartani saqlash');
+        pSave.onclick = async () => {
+          const price = document.getElementById('cfgPrice').value.trim();
+          const card = document.getElementById('cfgCard').value.trim();
+          await api('/rest/v1/lessons?category=eq.Config', { method: 'DELETE' });
+          await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: 'Config', category: 'Config', title: price, question: card, type: 'Bepul', options: new Array('A'), correct: 0 }) });
+          alert('To‘lov sozlamalari saqlandi!');
+          sync();
+        };
+        payCard.append(pPrice, pCard, pSave);
+
+        const uCard = el('div', { class: 'card' });
+        uCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '👥 Foydalanuvchilarni tasdiqlash (' + profiles.length + ' ta)'));
+        profiles.forEach(p => {
+          const lockedCnt = Array.isArray(p.locked_tests) ? p.locked_tests.length : 0;
+          const row = el('div', { style: 'padding:10px 0;border-bottom:1px solid #e2e8f0' });
+          row.appendChild(el('p', { style: 'font-weight:700' }, (p.full_name || 'Talaba') + ' (' + (p.email || '') + ') — ' + (p.is_approved ? '✅ Tasdiqlangan' : '❌ Tasdiqlanmagan')));
+          const bApp = el('button', { class: p.is_approved ? 'btn l' : 'btn g' }, p.is_approved ? 'Ruxsatni o‘chirish' : '✅ Pullik ruxsat berish');
+          bApp.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ is_approved: !p.is_approved }) }); sync(); };
+          row.appendChild(bApp);
+          if (lockedCnt > 0) {
+            const bUnl = el('button', { class: 'btn w' }, '🔓 Bloklangan testlarni ochish (' + lockedCnt + ' ta)');
+            bUnl.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: new Array() }) }); alert('Qayta topshirish ochildi!'); sync(); };
+            row.appendChild(bUnl);
+          }
+          uCard.appendChild(row);
+        });
+
+        const dCard = el('div', { class: 'card' });
+        dCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '➕ Yangi dars / PDF test / E’lon qo‘shish'));
+        const f = el('form');
+        const s1 = el('select', { name: 'subject' });
+        new Array('Biologiya', 'Kimyo').forEach(v => s1.appendChild(el('option', { value: v }, v)));
+        const sCat = el('select', { name: 'category' });
+        new Array('Mavzulashtirilgan', 'Milliy sertifikat', 'Elon').forEach(v => sCat.appendChild(el('option', { value: v }, v === 'Elon' ? '📢 E’lon (Bosh sahifaga)' : v)));
+        const s2 = el('select', { name: 'type' });
+        new Array('Bepul', 'Pullik').forEach(v => s2.appendChild(el('option', { value: v }, v)));
+        const sDead = el('select', { name: 'deadline_hours' });
+        new Array(new Array('0','⏳ Muddat: Cheksiz'), new Array('24','⏰ Muddat: 24 soat'), new Array('48','⏰ Muddat: 48 soat'), new Array('72','⏰ Muddat: 72 soat')).forEach(([v, t]) => sDead.appendChild(el('option', { value: v }, t)));
+        const i1 = el('input', { name: 'title', placeholder: 'Mavzu yoki e’lon sarlavhasi', required: 'true' });
+        const i2 = el('input', { name: 'url', placeholder: 'YouTube video havolasi (ixtiyoriy)' });
+        const pLbl = el('label', { style: 'font-size:13px;font-weight:700' }, '📄 Test PDF fayli (ixtiyoriy):');
+        const pFile = el('input', { type: 'file', name: 'pdfFile', accept: 'application/pdf' });
+        const kInp = el('input', { name: 'answer_key', placeholder: 'Kalitlar: harfda (ABCDABCD) YOKI raqamda (12341234)' });
+        const tArea = el('textarea', { name: 'bulk', rows: '3', placeholder: 'E’lon matni YOKI matnli savollar: Savol | A | B | C | 0' });
+        const sb = el('button', { class: 'btn g', type: 'submit', id: 'saveBtn' }, 'Bazaga saqlash');
+        f.append(s1, sCat, s2, sDead, i1, i2, pLbl, pFile, kInp, tArea, sb);
+        f.onsubmit = addBulkLesson;
+        dCard.appendChild(f);
+
+        const mCard = el('div', { class: 'card' });
+        mCard.appendChild(el('h3', { style: 'margin-bottom:10px' }, '🗂 Mavjud darslar va e’lonlar'));
+        realLessons.forEach(l => {
+          const row = el('div', { style: 'padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center' });
+          row.appendChild(el('span', {}, '[' + l.subject + ' · ' + (l.category || 'Dars') + '] ' + l.title));
+          const delB = el('button', { class: 'btn r' }, 'O‘chirish');
+          delB.onclick = async () => { if (!confirm('O‘chirilsinmi?')) return; await api('/rest/v1/lessons?id=eq.' + l.id, { method: 'DELETE' }); sync(); };
+          row.appendChild(delB);
+          mCard.appendChild(row);
+        });
+        app.append(payCard, uCard, dCard, mCard);
+      }
+    }
+
+    async function addBulkLesson(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
+      const fd = new FormData(e.target);
+      const d = Object.fromEntries(fd);
   </script>
 </body>
 </html>
