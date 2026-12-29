@@ -365,6 +365,15 @@
 
     async function login(isUp) {
       const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value, full_name = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+         const r = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!r.ok) return alert(r.data?.msg || 'Xato!');
+      user = r.data.access_token ? r.data : { user: r.data.user, access_token: r.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
+      sync(); go('cabinet');
+    }
+
+    draw(); sync();
     draw();
     sync();
   </script>
