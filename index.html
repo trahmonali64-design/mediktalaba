@@ -18,10 +18,10 @@
     .g{background:#0b8f47}.r{background:#dc2626}.w{background:#d97706}.l{background:#e2e8f0;color:#0e355d}
     .badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;margin:0 4px 6px 0}
     input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1.5px solid #cbd5e1;margin:5px 0 10px;font-size:14px}
-    .dock{position:fixed;bottom:10px;left:10px;right:10px;max-width:560px;margin:0 auto;background:#fff;border:1.5px solid #cbd5e1;border-radius:99px;display:flex;justify-content:space-around;padding:8px}
+    .dock{position:fixed;bottom:10px;left:10px;right:10px;max-width:600px;margin:0 auto;background:#fff;border:1.5px solid #cbd5e1;border-radius:99px;display:flex;justify-content:space-around;padding:8px}
     .dock button{background:none;border:none;color:#64748b;font-size:11px;font-weight:700;cursor:pointer}
     .dock button.on{color:#0b8f47}
-    .opt{width:100%;text-align:left;padding:11px;border-radius:10px;border:2px solid #cbd5e1;background:#f8fafc;font-weight:600;margin-bottom:8px;cursor:pointer}
+    .opt{width:100%;text-align:center;padding:10px;border-radius:10px;border:2px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer}
     .pay{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:9px;margin-top:8px;font-size:12px;color:#92400e}
   </style>
 </head>
@@ -33,9 +33,9 @@
     const BASE = ['https:/', 'aotfzjiwpelpnhkaisep.supabase.co'].join('/');
     const KEY = 'sb_publishable_dlbcgndZ_Bs_h5Th4rX1qQ_QtkcF5eu';
     const ADMIN = 'trahmonali64@gmail.com';
-    let st = { r: 'home', f: 'Barchasi', qId: null, ans: {}, sub: false, sec: 900, tmr: null };
+    let st = { r: 'home', qId: null, ans: {}, openAns: {}, sub: false, sec: 900, tmr: null };
     let user = JSON.parse(localStorage.getItem('mt_u') || 'null');
-    let me = null, profs = new Array(), resList = new Array(), lessons = new Array(), cfg = { price: '20 000 so‘m', card: '8600 **** **** ****' };
+    let me = null, profs = new Array(), allRes = new Array(), subs = new Array(), lessons = new Array(), cfg = { price: '20 000 so‘m', card: '8600 **** **** ****' };
 
     const el = (t, a = {}, txt = '') => { const n = document.createElement(t); Object.entries(a).forEach(([k, v]) => n.setAttribute(k, v)); if (txt) n.textContent = txt; return n; };
     document.getElementById('logoBtn').onclick = () => go('home');
@@ -54,14 +54,14 @@
       if (l.ok && Array.isArray(l.data)) {
         const c = l.data.find(x => x.category === 'Config');
         if (c) cfg = { price: c.title || cfg.price, card: c.question || cfg.card };
-        lessons = l.data.filter(x => x.category !== 'Config').map(x => ({ ...x, questions: Array.isArray(x.questions) && x.questions.length ? x.questions : new Array({ q: x.question || 'Savol', options: x.options || new Array('A','B','C'), correct: x.correct || 0 }) }));
+        lessons = l.data.filter(x => x.category !== 'Config').map(x => ({ ...x, questions: Array.isArray(x.questions) ? x.questions : new Array() }));
       }
       const p = await api('/rest/v1/profiles?select=*&order=points.desc');
       if (p.ok && Array.isArray(p.data)) { profs = p.data; if (user?.user) me = profs.find(x => x.id === user.user.id) || null; }
-      if (user?.user) {
-        const r = await api('/rest/v1/results?user_id=eq.' + user.user.id + '&order=created_at.desc');
-        if (r.ok && Array.isArray(r.data)) resList = r.data;
-      }
+      const r = await api('/rest/v1/results?select=*&order=created_at.desc');
+      if (r.ok && Array.isArray(r.data)) allRes = r.data;
+      const s = await api('/rest/v1/submissions?select=*&order=created_at.desc');
+      if (s.ok && Array.isArray(s.data)) subs = s.data;
       draw();
     }
 
@@ -82,10 +82,11 @@
     }
 
     function startTest(l) {
-      const subList = lessons.filter(x => x.subject === l.subject && x.category !== 'Elon');
+      const subList = lessons.filter(x => x.subject === l.subject && x.category !== 'Elon' && x.category !== 'Topshiriq');
       const msg = lockReason(l, subList);
       if (msg) return alert(msg);
-      st.qId = l.id; st.ans = {}; st.sub = false; st.sec = l.category === 'Milliy sertifikat' ? 2700 : 900;
+      st.qId = l.id; st.ans = {}; st.openAns = {}; st.sub = false;
+      st.sec = Number(l.duration_mins || 15) * 60;
       go('quiz');
       st.tmr = setInterval(() => { st.sec--; const t = document.getElementById('tmr'); if (t) t.textContent = Math.floor(st.sec/60)+':'+String(st.sec%60).padStart(2,'0'); if (st.sec <= 0) finish(l); }, 1000);
     }
@@ -93,25 +94,36 @@
     async function finish(l) {
       if (st.sub) return;
       clearInterval(st.tmr); st.sub = true;
-      let ok = 0; l.questions.forEach((q, i) => { if (st.ans[i] === q.correct) ok++; });
-      const pct = Math.round((ok / l.questions.length) * 100), pass = pct >= 70;
+      let ok = 0, total = 0;
+      l.questions.forEach((q, i) => {
+        if (q.kind === 'open') {
+          total += 2;
+          const a1 = (st.openAns[i + '_a'] || '').trim().toLowerCase();
+          const a2 = (st.openAns[i + '_b'] || '').trim().toLowerCase();
+          if (a1 && a1 === (q.ansA || '').trim().toLowerCase()) ok++;
+          if (a2 && a2 === (q.ansB || '').trim().toLowerCase()) ok++;
+        } else {
+          total += 1;
+          if (st.ans[i] === q.correct) ok++;
+        }
+      });
+      const pct = total ? Math.round((ok / total) * 100) : 0, pass = pct >= 70;
       if (user?.user) {
-        await api('/rest/v1/results', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, subject: l.subject, title: l.title + ' (' + pct + '%)', question: l.questions.length + ' savol', answer: ok + ' to‘g‘ri', correct_text: pass ? 'O‘tdi' : 'Blok', ok: pass, score: ok, total: l.questions.length }) });
+        await api('/rest/v1/results', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, subject: l.subject, title: l.title + ' (' + pct + '%)', question: total + ' ballik', answer: ok + ' ball', correct_text: pass ? 'O‘tdi' : 'Blok', ok: pass, score: ok, total }) });
         if (me) {
           let lk = Array.isArray(me.locked_tests) ? me.locked_tests : new Array();
           let ps = Array.isArray(me.passed_tests) ? me.passed_tests : new Array();
           if (!pass) { if (!lk.includes(l.id)) lk.push(l.id); await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: lk }) }); }
-          else { lk = lk.filter(x => x !== l.id); if (!ps.includes(l.id)) ps.push(l.id); await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: lk, passed_tests: ps, points: (me.points || 0) + ok * 10 }) }); }
+          else { lk = lk.filter(x => x !== l.id); if (!ps.includes(l.id)) ps.push(l.id); await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: lk, passed_tests: ps, points: (me.points || 0) + ok * 5 }) }); }
         }
         await sync();
       }
       draw();
     }
-
     function draw() {
       document.getElementById('ubtn').textContent = me?.full_name || (user?.user ? user.user.email.split('@').at(0) : 'Kirish');
       const dock = document.getElementById('dock'); dock.innerHTML = '';
-      new Array(new Array('home','🏠 Bosh'), new Array('courses','📚 Darslar'), new Array('cert','🎓 Sertifikat'), new Array('results','🏆 Reyting'), new Array('cabinet','👤 Kabinet')).forEach(([id, lb]) => {
+      new Array(new Array('home','🏠 Bosh'), new Array('courses','📚 Darslar'), new Array('cert','🎓 Sertifikat'), new Array('tasks','📸 Topshiriq'), new Array('results','🏆 Reyting'), new Array('cabinet','👤 Kabinet')).forEach(([id, lb]) => {
         const b = el('button', { class: st.r === id ? 'on' : '' }, lb); b.onclick = () => go(id); dock.appendChild(b);
       });
       const app = document.getElementById('app'); app.innerHTML = '';
@@ -139,148 +151,101 @@
         const news = lessons.find(x => x.category === 'Elon');
         if (news) app.appendChild(el('div', { class: 'card', style: 'background:#fefce8' }, '📢 ' + news.title + ': ' + news.question));
         const h = el('div', { class: 'card' });
-        h.append(el('h1', {}, 'Medik Talaba'), el('p', { style: 'margin:8px 0' }, 'Biologiya va kimyodan milliy sertifikatga tayyorlov platformasi'));
-        const b1 = el('button', { class: 'btn g' }, '📚 Darslarni boshlash →'); b1.onclick = () => go('courses');
-        h.appendChild(b1); app.appendChild(h);
+        h.append(el('h1', {}, 'Medik Talaba'), el('p', { style: 'margin:8px 0' }, 'Mavzulashtirilgan testlar, Milliy sertifikat (1-35 yopiq + 36-45 a/b yozma) va Topshiriqlar platformasi!'));
+        const b1 = el('button', { class: 'btn g' }, '📚 Mavzulashtirilgan'); b1.onclick = () => go('courses');
+        const b2 = el('button', { class: 'btn' }, '🎓 Milliy sertifikat'); b2.onclick = () => go('cert');
+        const b3 = el('button', { class: 'btn w' }, '📸 Topshiriqlar'); b3.onclick = () => go('tasks');
+        h.append(b1, b2, b3); app.appendChild(h);
       }
       else if (st.r === 'courses' || st.r === 'cert') {
         const isCert = st.r === 'cert';
-        const allowed = real.filter(l => (l.subject === 'Biologiya' && canB) || (l.subject === 'Kimyo' && canC));
-        const list = allowed.filter(l => isCert ? l.category === 'Milliy sertifikat' : true);
+        const allowed = real.filter(l => l.category !== 'Topshiriq' && ((l.subject === 'Biologiya' && canB) || (l.subject === 'Kimyo' && canC)));
+        const list = allowed.filter(l => isCert ? l.category === 'Milliy sertifikat' : l.category !== 'Milliy sertifikat');
         const grid = el('div', { class: 'grid' });
         list.forEach(l => {
           const msg = lockReason(l, allowed.filter(x => x.subject === l.subject));
           const c = el('div', { class: 'card' });
-          c.append(el('span', { class: 'badge' }, l.subject), el('span', { class: 'badge' }, l.category || 'Dars'), el('h3', { style: 'margin:6px 0' }, l.title));
+          c.append(el('span', { class: 'badge' }, l.subject), el('span', { class: 'badge' }, '⏱ ' + (l.duration_mins || 15) + ' daq'), el('h3', { style: 'margin:6px 0' }, l.title));
           if (msg) {
-            c.appendChild(el('p', { style: 'color:#dc2626;font-size:13px;font-weight:700' }, msg));
+            c.append(el('p', { style: 'color:#dc2626;font-size:13px;font-weight:700' }, msg));
             if (!msg.startsWith('⛔')) c.appendChild(el('div', { class: 'pay' }, '💳 Narxi: ' + cfg.price + ' | Karta: ' + cfg.card));
           } else {
             if (l.url) { const vb = el('button', { class: 'btn l' }, '▶️ Video'); vb.onclick = () => window.open(l.url, '_blank'); c.appendChild(vb); }
-            const tb = el('button', { class: 'btn g' }, '📝 Test (' + l.questions.length + ' savol) →'); tb.onclick = () => startTest(l); c.appendChild(tb);
+            const tb = el('button', { class: 'btn g' }, '📝 Testni boshlash (' + l.questions.length + ' savol) →'); tb.onclick = () => startTest(l); c.appendChild(tb);
           }
           grid.appendChild(c);
         });
         app.appendChild(grid);
       }
+      else if (st.r === 'tasks') {
+        const tList = real.filter(l => l.category === 'Topshiriq' && ((l.subject === 'Biologiya' && canB) || (l.subject === 'Kimyo' && canC)));
+        tList.forEach(t => {
+          const c = el('div', { class: 'card' });
+          c.append(el('span', { class: 'badge' }, t.subject), el('h3', {}, t.title), el('p', { style: 'margin:8px 0;color:#475569' }, t.question || 'Vazifani bajarib rasm yuklang'));
+          if (t.pdf_url) { const pb = el('button', { class: 'btn l' }, '📄 Topshiriq PDF'); pb.onclick = () => window.open(t.pdf_url, '_blank'); c.appendChild(pb); }
+          const mySub = subs.find(s => s.user_id === user?.user?.id && s.lesson_id === t.id);
+          if (mySub) {
+            c.appendChild(el('p', { style: 'margin-top:8px;font-weight:700;color:#0b8f47' }, mySub.graded ? '✅ Baholandi: ' + mySub.score + ' ball' : '⏳ Rasm yuborilgan, admin tekshirmoqda...'));
+          } else {
+            const inp = el('input', { type: 'file', accept: 'image/*' });
+            const sb = el('button', { class: 'btn g' }, '📸 Javob rasmini yuborish');
+            sb.onclick = async () => {
+              const f = inp.files.item(0); if (!f) return alert('Rasm tanlang!');
+              sb.disabled = true; sb.textContent = 'Yuklanmoqda...';
+              const fn = Date.now() + '.jpg';
+              const up = await fetch(BASE + '/storage/v1/object/tasks/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': f.type || 'image/jpeg' }, body: f });
+              if (!up.ok) { sb.disabled = false; return alert('Rasm yuklashda xato!'); }
+              const imgUrl = BASE + '/storage/v1/object/public/tasks/' + fn;
+              await api('/rest/v1/submissions', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, user_name: me?.full_name || user.user.email, lesson_id: t.id, lesson_title: t.title, image_url: imgUrl }) });
+              alert('Topshiriq rasmi yuborildi!'); sync();
+            };
+            c.append(inp, sb);
+          }
+          app.appendChild(c);
+        });
+      }
       else if (st.r === 'quiz') {
         const l = real.find(x => x.id === st.qId); if (!l) return go('courses');
         const c = el('div', { class: 'card' });
         c.append(el('b', { id: 'tmr', style: 'float:right;background:#fef3c7;padding:4px 10px;border-radius:99px' }, Math.floor(st.sec/60)+':'+String(st.sec%60).padStart(2,'0')), el('h2', { style: 'margin-bottom:12px' }, l.title));
-        if (l.pdf_url) c.appendChild(el('iframe', { src: l.pdf_url, style: 'width:100%;height:400px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px' }));
+        if (l.pdf_url) c.appendChild(el('iframe', { src: l.pdf_url, style: 'width:100%;height:420px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px' }));
         l.questions.forEach((q, qi) => {
-          const qb = el('div', { style: 'margin-bottom:12px' }); qb.appendChild(el('h4', {}, (qi + 1) + '. ' + q.q));
-          q.options.forEach((op, oi) => {
-            let s = st.ans[qi] === oi ? 'border-color:#0e355d;background:#e0f2fe' : '';
-            if (st.sub) { if (oi === q.correct) s += ';border-color:#16a34a;background:#dcfce7'; else if (st.ans[qi] === oi) s += ';border-color:#dc2626;background:#fee2e2'; }
-            const ob = el('button', { class: 'opt', style: s }, op);
-            if (!st.sub) ob.onclick = () => { st.ans[qi] = oi; draw(); };
-            qb.appendChild(ob);
-          });
+          const qb = el('div', { style: 'margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eee' });
+          qb.appendChild(el('h4', { style: 'margin-bottom:6px' }, (qi + 1) + '-savol' + (q.kind === 'open' ? ' (Yozma: a va b)' : '')));
+          if (q.kind === 'open') {
+            const ia = el('input', { placeholder: (qi + 1) + 'a javobini yozing...', value: st.openAns[qi + '_a'] || '' });
+            ia.oninput = () => { st.openAns[qi + '_a'] = ia.value; };
+            const ib = el('input', { placeholder: (qi + 1) + 'b javobini yozing...', value: st.openAns[qi + '_b'] || '' });
+            ib.oninput = () => { st.openAns[qi + '_b'] = ib.value; };
+            qb.append(ia, ib);
+            if (st.sub) qb.appendChild(el('p', { style: 'font-size:12px;color:#0b8f47;font-weight:700' }, 'To‘g‘ri javob: a) ' + q.ansA + ' | b) ' + q.ansB));
+          } else {
+            const row = el('div', { style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px' });
+            q.options.forEach((op, oi) => {
+              let s = st.ans[qi] === oi ? 'border-color:#0e355d;background:#e0f2fe' : '';
+              if (st.sub) { if (oi === q.correct) s += ';border-color:#16a34a;background:#dcfce7'; else if (st.ans[qi] === oi) s += ';border-color:#dc2626;background:#fee2e2'; }
+              const ob = el('button', { class: 'opt', style: s }, op);
+              if (!st.sub) ob.onclick = () => { st.ans[qi] = oi; draw(); };
+              row.appendChild(ob);
+            });
+            qb.appendChild(row);
+          }
           c.appendChild(qb);
         });
-        if (!st.sub) { const fb = el('button', { class: 'btn g', style: 'width:100%' }, '✅ Yakunlash'); fb.onclick = () => finish(l); c.appendChild(fb); }
+        if (!st.sub) { const fb = el('button', { class: 'btn g', style: 'width:100%' }, '✅ Testni yakunlash'); fb.onclick = () => finish(l); c.appendChild(fb); }
         app.appendChild(c);
       }
       else if (st.r === 'results') {
         const tc = el('div', { class: 'card' }); tc.appendChild(el('h3', {}, '🏆 Reyting'));
         profs.forEach((p, i) => tc.appendChild(el('p', {}, (i + 1) + '. ' + (p.full_name || p.email) + ' — ' + (p.points || 0) + ' ball')));
         app.appendChild(tc);
-        resList.forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + (r.ok ? '✅ O‘tdi' : '❌ Blok'))));
+        allRes.filter(x => x.user_id === user?.user?.id).forEach(r => app.appendChild(el('div', { class: 'card' }, r.subject + ' — ' + r.title + ': ' + r.answer + ' (' + (r.ok ? '✅ O‘tdi' : '❌ Blok') + ')')));
       }
       else if (st.r === 'cabinet') {
         const c = el('div', { class: 'card' });
         if (!user) {
-          c.append(el('h3', {}, 'Kabinet'), el('input', { id: 'fn', placeholder: 'Ism familiya' }), el('input', { id: 'em', placeholder: 'Email' }), el('input', { id: 'pw', type: 'password', placeholder: 'Parol (6+ belgi)' }));
-          const b1 = el('button', { class: 'btn' }, 'Kirish'); b1.onclick = () => login(false);
-          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish'); b2.onclick = () => login(true);
-          c.append(b1, b2);
-        } else {
-          c.append(el('h3', {}, me?.full_name || user.user.email), el('p', { style: 'margin:6px 0' }, user.user.email));
-          if (isAdm) { const ab = el('button', { class: 'btn' }, '⚙️ Admin panel'); ab.onclick = () => go('admin'); c.appendChild(ab); }
-          const ob = el('button', { class: 'btn l' }, 'Chiqish'); ob.onclick = () => { user = null; me = null; localStorage.removeItem('mt_u'); go('home'); };
-          c.appendChild(ob);
-        }
-        app.appendChild(c);
-      }
-      else if (st.r === 'admin' && isAdm) {
-        const pc = el('div', { class: 'card', style: 'background:#fffbeb' });
-        pc.append(el('h3', {}, '💳 To‘lov narxi va karta'), el('input', { id: 'cp', value: cfg.price }), el('input', { id: 'cc', value: cfg.card }));
-        const ps = el('button', { class: 'btn w' }, 'Saqlash');
-        ps.onclick = async () => { await api('/rest/v1/lessons?category=eq.Config', { method: 'DELETE' }); await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: 'Config', category: 'Config', title: document.getElementById('cp').value, question: document.getElementById('cc').value, type: 'Bepul', options: new Array('A'), correct: 0 }) }); alert('Saqlandi!'); sync(); };
-        pc.appendChild(ps);
-
-        const uc = el('div', { class: 'card' }); uc.appendChild(el('h3', {}, '👥 Talabalar (' + profs.length + ')'));
-        profs.forEach(p => {
-          const row = el('div', { style: 'padding:8px 0;border-bottom:1px solid #eee' });
-          row.appendChild(el('p', { style: 'font-weight:700' }, (p.full_name || p.email) + (p.bio_requested && !p.bio_approved ? ' [🔔Bio]' : '') + (p.chem_requested && !p.chem_approved ? ' [🔔Kimyo]' : '')));
-          const bb = el('button', { class: p.bio_approved ? 'btn l' : 'btn g' }, p.bio_approved ? 'Bio yopish' : '✅ Bio tasdiqlash');
-          bb.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ bio_approved: !p.bio_approved, bio_requested: false }) }); sync(); };
-          const bc = el('button', { class: p.chem_approved ? 'btn l' : 'btn' }, p.chem_approved ? 'Kimyo yopish' : '✅ Kimyo tasdiqlash');
-          bc.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ chem_approved: !p.chem_approved, chem_requested: false }) }); sync(); };
-          row.append(bb, bc);
-          if (Array.isArray(p.locked_tests) && p.locked_tests.length) {
-            const bu = el('button', { class: 'btn w' }, '🔓 Blokni ochish');
-            bu.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: new Array() }) }); sync(); };
-            row.appendChild(bu);
-          }
-          uc.appendChild(row);
-        });
-
-        const dc = el('div', { class: 'card' }); dc.appendChild(el('h3', {}, '➕ Yangi dars / PDF test'));
-        const f = el('form');
-        const s1 = el('select', { name: 'subject' });
-        s1.append(el('option', { value: 'Biologiya' }, 'Biologiya'), el('option', { value: 'Kimyo' }, 'Kimyo'));
-        const sCat = el('select', { name: 'category' });
-        sCat.append(el('option', { value: 'Mavzulashtirilgan' }, 'Mavzulashtirilgan'), el('option', { value: 'Milliy sertifikat' }, 'Milliy sertifikat'), el('option', { value: 'Elon' }, 'E’lon'));
-        const sDead = el('select', { name: 'deadline_hours' });
-        sDead.append(el('option', { value: '0' }, 'Muddat: Cheksiz'), el('option', { value: '24' }, '24 soat'), el('option', { value: '48' }, '48 soat'), el('option', { value: '72' }, '72 soat'));
-        const i1 = el('input', { name: 'title', placeholder: 'Sarlavha', required: 'true' });
-        const i2 = el('input', { name: 'url', placeholder: 'YouTube havola' });
-        const pf = el('input', { type: 'file', name: 'pdfFile', accept: 'application/pdf' });
-        const ki = el('input', { name: 'answer_key', placeholder: 'Kalitlar: ABCD yoki 1234' });
-        const ta = el('textarea', { name: 'bulk', placeholder: 'E’lon matni yoki Savol | A | B | C | 0' });
-        const sb = el('button', { class: 'btn g', type: 'submit' }, 'Saqlash');
-        f.append(s1, sCat, sDead, i1, i2, pf, ki, ta, sb);
-        f.onsubmit = saveLesson; dc.appendChild(f);
-
-        const mc = el('div', { class: 'card' }); mc.appendChild(el('h3', {}, '🗂 Darslar'));
-        real.forEach(l => {
-          const r = el('div', { style: 'padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between' });
-          r.appendChild(el('span', {}, l.subject + ': ' + l.title));
-          const db = el('button', { class: 'btn r' }, 'O‘chirish'); db.onclick = async () => { await api('/rest/v1/lessons?id=eq.' + l.id, { method: 'DELETE' }); sync(); };
-          r.appendChild(db); mc.appendChild(r);
-        });
-        app.append(pc, uc, dc, mc);
-      }
-    }
-
-    async function saveLesson(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target), d = Object.fromEntries(fd), file = fd.get('pdfFile');
-      let pdfUrl = '';
-      if (file?.size > 0) {
-        const fn = Date.now() + '.pdf';
-        const up = await fetch(BASE + '/storage/v1/object/pdfs/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': 'application/pdf' }, body: file });
-        if (!up.ok) return alert('PDF xato!');
-        pdfUrl = BASE + '/storage/v1/object/public/pdfs/' + fn;
-      }
-      const key = (d.answer_key || '').toUpperCase().replace(/[^ABCD1234]/g, '').replace(/1/g,'A').replace(/2/g,'B').replace(/3/g,'C').replace(/4/g,'D');
-      let qs = d.category === 'Elon' ? new Array({ q: d.bulk || d.title, options: new Array('OK'), correct: 0 }) : (pdfUrl && key ? key.split('').map((c, i) => ({ q: (i+1)+'-savol', options: new Array('A','B','C','D'), correct: {A:0,B:1,C:2,D:3}[c] })) : (d.bulk || '').split('\n').filter(Boolean).map(x => { const p = x.split('|'); return { q: p.at(0), options: new Array(p.at(1)||'A',p.at(2)||'B',p.at(3)||'C'), correct: Number(p.at(4)||0) }; }));
-      if (!qs.length) return alert('Ma’lumot kiriting!');
-      await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: d.subject, category: d.category, title: d.title, url: d.url, type: 'Bepul', deadline_hours: Number(d.deadline_hours||0), pdf_url: pdfUrl, answer_key: key, question: qs.at(0).q, options: qs.at(0).options, correct: qs.at(0).correct, questions: qs }) });
-      alert('Saqlandi!'); sync(); go('courses');
-    }
-
-    async function login(isUp) {
-      const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value, full_name = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
-      const r = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
-      if (!r.ok) return alert(r.data?.msg || 'Xato!');
-      user = r.data.access_token ? r.data : { user: r.data.user, access_token: r.data.session?.access_token };
-      localStorage.setItem('mt_u', JSON.stringify(user));
-      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
-      sync(); go('cabinet');
-    }
+    draw();
+    sync();
   </script>
 </body>
 </html>
