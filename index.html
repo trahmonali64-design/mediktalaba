@@ -253,8 +253,125 @@
         });
         if (!st.sub) {
           const fb = el('button', { class: 'btn g', style: 'width:100%;margin-top:14px;padding:13px' }, '✅ Titul qog‘ozini topshirish');
+                    fb.onclick = () => finish(l); c.appendChild(fb);
+        } else {
+          c.appendChild(el('div', { class: 'card', style: 'background:#dcfce7;margin-top:12px' }, '✅ Javoblaringiz qabul qilindi! Natija va Sertifikatni 🏆 Reyting bo‘limida ko‘rishingiz mumkin.'));
+          if (l.analysis_video_url) {
+            c.appendChild(el('h3', { style: 'margin:12px 0 6px' }, '🎬 Savollarning video tahlili:'));
+            c.appendChild(el('video', { src: l.analysis_video_url, controls: 'true', style: 'width:100%;border-radius:12px' }));
+          }
+        }
+        app.appendChild(c);
+      }
+      else if (st.r === 'results') {
+        const tc = el('div', { class: 'card' }); tc.appendChild(el('h3', {}, '🏆 Reyting'));
+        profs.forEach((p, i) => tc.appendChild(el('p', {}, (i + 1) + '. ' + (p.full_name || p.email) + ' — ' + (p.points || 0) + ' ball')));
+        app.appendChild(tc);
+        allRes.filter(x => x.user_id === user?.user?.id).forEach(r => {
+          const rc = el('div', { class: 'card' });
+          const rashTxt = r.rash_score ? (' | Rash: ' + r.rash_score + ' ball (' + (r.grade || '') + ')') : '';
+          rc.appendChild(el('p', { style: 'font-weight:700' }, r.subject + ' — ' + r.title + ': ' + r.answer + rashTxt));
+          if (r.grade && r.grade !== 'O‘tmadi' && Number(r.rash_score) >= 46) {
+            const cb = el('button', { class: 'btn g', style: 'margin-top:8px' }, '🎓 Namunaviy sertifikatni yuklab olish (' + r.grade + ')');
+            cb.onclick = () => openCert(me?.full_name || user.user.email, r.subject, r.title, r.rash_score, r.grade, (r.created_at || '').slice(0, 10));
+            rc.appendChild(cb);
+          }
+          app.appendChild(rc);
+        });
+      }
+      else if (st.r === 'cabinet') {
+        const c = el('div', { class: 'card' });
+        if (!user) {
+          c.append(el('h3', {}, 'Kabinet'), el('input', { id: 'fn', placeholder: 'Ism familiya' }), el('input', { id: 'em', placeholder: 'Email' }), el('input', { id: 'pw', type: 'password', placeholder: 'Parol (6+ belgi)' }));
+          const b1 = el('button', { class: 'btn' }, 'Kirish'); b1.onclick = () => login(false);
+          const b2 = el('button', { class: 'btn g' }, 'Ro‘yxatdan o‘tish'); b2.onclick = () => login(true);
+          c.append(b1, b2);
+        } else {
+          c.append(el('h3', {}, me?.full_name || user.user.email), el('p', { style: 'margin:6px 0' }, user.user.email));
+          if (isAdm) { const ab = el('button', { class: 'btn' }, '⚙️ Admin panel'); ab.onclick = () => go('admin'); c.appendChild(ab); }
+          const ob = el('button', { class: 'btn l' }, 'Chiqish'); ob.onclick = () => { user = null; me = null; localStorage.removeItem('mt_u'); go('home'); };
+          c.appendChild(ob);
+        }
+        app.appendChild(c);
+      }
+      else if (st.r === 'admin' && isAdm) {
+        const pc = el('div', { class: 'card', style: 'background:#fffbeb' });
+        pc.append(el('h3', {}, '💳 To‘lov narxi va karta'), el('input', { id: 'cp', value: cfg.price }), el('input', { id: 'cc', value: cfg.card }));
+        const ps = el('button', { class: 'btn w' }, 'Saqlash');
+        ps.onclick = async () => { await api('/rest/v1/lessons?category=eq.Config', { method: 'DELETE' }); await api('/rest/v1/lessons', { method: 'POST', body: JSON.stringify({ subject: 'Config', category: 'Config', title: document.getElementById('cp').value, question: document.getElementById('cc').value, type: 'Bepul', options: new Array('A'), correct: 0 }) }); alert('Saqlandi!'); sync(); };
+        pc.appendChild(ps);
+
+        const subCard = el('div', { class: 'card' });
+        subCard.appendChild(el('h3', {}, '📸 Yozma ishlar va Topshiriqlarni baholash (' + subs.length + ' ta)'));
+        subs.forEach(s => {
+          const row = el('div', { style: 'padding:8px 0;border-bottom:1px solid #eee' });
+          row.appendChild(el('p', { style: 'font-weight:700' }, s.user_name + ' — ' + s.lesson_title + (s.graded ? ' (✅ ' + s.score + ' ball)' : ' (⏳ Tekshirilmagan)')));
+          const vb = el('button', { class: 'btn l' }, '🖼 Rasmni ochish'); vb.onclick = () => window.open(s.image_url, '_blank');
+          const scInp = el('input', { type: 'number', step: '0.5', placeholder: 'Ball (masalan: 5)', value: s.score || '', style: 'width:130px;display:inline-block;margin:0 6px' });
+          const gb = el('button', { class: 'btn g' }, 'Baholash + Rash');
+          gb.onclick = async () => {
+            const val = Number(scInp.value || 0);
+            await api('/rest/v1/submissions?id=eq.' + s.id, { method: 'PATCH', body: JSON.stringify({ score: val, graded: true }) });
+            const stRes = allRes.find(x => x.user_id === s.user_id && x.lesson_id === s.lesson_id);
+            if (stRes) {
+              const newW = Number(stRes.written_score || 0) + val;
+              const rCalc = calcRash(stRes.score, stRes.total, newW, s.lesson_id);
+              await api('/rest/v1/results?id=eq.' + stRes.id, { method: 'PATCH', body: JSON.stringify({ written_score: newW, rash_score: rCalc.totalRash, grade: rCalc.grade }) });
+            }
+            const stProf = profs.find(x => x.id === s.user_id);
+            if (stProf) await api('/rest/v1/profiles?id=eq.' + s.user_id, { method: 'PATCH', body: JSON.stringify({ points: (stProf.points || 0) + val }) });
+            alert('Baholandi va Rash balli yangilandi!'); sync();
+          };
+          row.append(vb, scInp, gb); subCard.appendChild(row);
+        });
+
+        const uc = el('div', { class: 'card' }); uc.appendChild(el('h3', {}, '👥 Talabalar va urinishlar tarixi (' + profs.length + ')'));
+        profs.forEach(p => {
+          const row = el('div', { style: 'padding:10px 0;border-bottom:1px solid #eee' });
+          const uRes = allRes.filter(x => x.user_id === p.id);
+          row.appendChild(el('p', { style: 'font-weight:700' }, (p.full_name || p.email) + ' | Urinishlar: ' + uRes.length + ' marta | Ball: ' + (p.points || 0)));
+          if (uRes.length) {
+            const hist = uRes.slice(0, 5).map(x => x.title + ': ' + x.answer + (x.rash_score ? ' (Rash: ' + x.rash_score + ' ' + x.grade + ')' : '')).join(' ; ');
+            row.appendChild(el('p', { style: 'font-size:12px;color:#475569;margin:4px 0' }, 'Natijalar: ' + hist));
+          }
+          const bb = el('button', { class: p.bio_approved ? 'btn l' : 'btn g' }, p.bio_approved ? 'Bio yopish' : '✅ Bio tasdiqlash');
+          bb.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ bio_approved: !p.bio_approved, bio_requested: false }) }); sync(); };
+          const bc = el('button', { class: p.chem_approved ? 'btn l' : 'btn' }, p.chem_approved ? 'Kimyo yopish' : '✅ Kimyo tasdiqlash');
+          bc.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ chem_approved: !p.chem_approved, chem_requested: false }) }); sync(); };
+          row.append(bb, bc);
+          if (Array.isArray(p.locked_tests) && p.locked_tests.length) {
+            const bu = el('button', { class: 'btn w' }, '🔓 Blokni ochish (' + p.locked_tests.length + ')');
+            bu.onclick = async () => { await api('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: new Array() }) }); sync(); };
+            row.appendChild(bu);
+          }
+          uc.appendChild(row);
+        });
+
+        const dc = el('div', { class: 'card' }); dc.appendChild(el('h3', {}, '➕ Yangi Test / Milliy sertifikat / Topshiriq'));
+        const f = el('form');
+        const s1 = el('select', { name: 'subject' }); s1.append(el('option', { value: 'Biologiya' }, 'Biologiya'), el('option', { value: 'Kimyo' }, 'Kimyo'));
+        const sCat = el('select', { name: 'category' }); sCat.append(el('option', { value: 'Mavzulashtirilgan' }, 'Mavzulashtirilgan'), el('option', { value: 'Milliy sertifikat' }, '🎓 Milliy sertifikat (1-35 titul + 36-40 yozma + 41-43 rasm)'), el('option', { value: 'Topshiriq' }, '📸 Topshiriq (Rasm yuborish)'), el('option', { value: 'Elon' }, '📢 E’lon'));
+        const durInp = el('input', { type: 'number', name: 'duration_mins', value: '90', placeholder: 'Test vaqti (daqiqada, masalan: 90)' });
+        const sDead = el('select', { name: 'deadline_hours' }); sDead.append(el('option', { value: '0' }, 'Muddat: Cheksiz'), el('option', { value: '24' }, '24 soat'), el('option', { value: '48' }, '48 soat'), el('option', { value: '72' }, '72 soat'));
+        const i1 = el('input', { name: 'title', placeholder: 'Sarlavha', required: 'true' });
+        const fLbl = el('label', { style: 'font-size:12px;font-weight:700' }, '📄 Savollar fayli (PDF yoki Rasm):');
+        const pf = el('input', { type: 'file', name: 'pdfFile', accept: 'application/pdf,image/*' });
+        const vLbl = el('label', { style: 'font-size:12px;font-weight:700' }, '🎬 Video tahlil fayli (MP4 video, ixtiyoriy):');
+        const vf = el('input', { type: 'file', name: 'videoFile', accept: 'video/*' });
+        const ki = el('input', { name: 'answer_key', placeholder: '1-35 yopiq kalitlar (ABCD yoki 1234)' });
+        const openTa = el('textarea', { name: 'open_keys', rows: '3', placeholder: '36-40 yozma javoblar (har qatorda: a_variant1, a_variant2 | b_variant1, b_variant2)' });
+        const photoCnt = el('input', { type: 'number', name: 'photo_count', value: '3', placeholder: '41-43 rasm yuklanadigan savollar soni (Milliy sertifikatda: 3)' });
+        const ta = el('textarea', { name: 'bulk', rows: '2', placeholder: 'Topshiriq sharti yoki E’lon matni' });
+        const sb = el('button', { class: 'btn g', type: 'submit', id: 'svBtn' }, 'Bazaga saqlash');
+        f.append(s1, sCat, durInp, sDead, i1, fLbl, pf, vLbl, vf, ki, openTa, photoCnt, ta, sb);
+        f.onsubmit = saveLesson; dc.appendChild(f);
+
+        const mc = el('div', { class: 'card' }); mc.appendChild(el('h3', {}, '🗂 Mavjud darslar va topshiriqlar'));
+        real.forEach(l => {
     draw();
     sync();
   </script>
 </body>
 </html>
+
+   
