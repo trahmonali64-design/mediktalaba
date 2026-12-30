@@ -124,6 +124,60 @@
     }
 
     function startTest(l) {
+            const subList = lessons.filter(x => x.subject === l.subject && x.category !== 'Elon' && x.category !== 'Topshiriq');
+      const msg = lockReason(l, subList);
+      if (msg) return alert(msg);
+      st.qId = l.id; st.ans = {}; st.openAns = {}; st.photoFiles = {}; st.sub = false;
+      st.sec = Number(l.duration_mins || 45) * 60;
+      go('quiz');
+      st.tmr = setInterval(() => { st.sec--; const t = document.getElementById('tmr'); if (t) t.textContent = Math.floor(st.sec/60)+':'+String(st.sec%60).padStart(2,'0'); if (st.sec <= 0) finish(l); }, 1000);
+    }
+
+    function checkMulti(uTxt, validCsv) {
+      const u = (uTxt || '').trim().toLowerCase();
+      if (!u) return false;
+      return (validCsv || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).includes(u);
+    }
+
+    async function finish(l) {
+      if (st.sub) return;
+      clearInterval(st.tmr); st.sub = true;
+      let ok = 0, total = 0;
+      l.questions.forEach((q, i) => {
+        if (q.kind === 'open') {
+          total += 2;
+          if (checkMulti(st.openAns[i + '_a'], q.ansA)) ok++;
+          if (checkMulti(st.openAns[i + '_b'], q.ansB)) ok++;
+        } else if (q.kind === 'closed') {
+          total += 1;
+          if (st.ans[i] === q.correct) ok++;
+        }
+      });
+      const pct = total ? Math.round((ok / total) * 100) : 0, pass = pct >= 70;
+      const rashObj = calcRash(ok, total, 0, l.id);
+      if (user?.user) {
+        for (const [qNum, file] of Object.entries(st.photoFiles)) {
+          if (file?.size > 0) {
+            const fn = Date.now() + '_' + qNum + '.jpg';
+            const up = await fetch(BASE + '/storage/v1/object/tasks/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': file.type || 'image/jpeg' }, body: file });
+            if (up.ok) {
+              const imgUrl = BASE + '/storage/v1/object/public/tasks/' + fn;
+              await api('/rest/v1/submissions', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, user_name: me?.full_name || user.user.email, lesson_id: l.id, lesson_title: l.title + ' (' + qNum + '-savol yozma)', image_url: imgUrl }) });
+            }
+          }
+        }
+        await api('/rest/v1/results', { method: 'POST', body: JSON.stringify({ user_id: user.user.id, lesson_id: l.id, subject: l.subject, title: l.title, question: total + ' ballik', answer: ok + '/' + total + ' (' + pct + '%)', correct_text: pass ? 'O‘tdi' : 'Blok', ok: pass, score: ok, total, rash_score: rashObj.totalRash, written_score: 0, grade: rashObj.grade }) });
+        if (me && l.category !== 'Milliy sertifikat') {
+          let lk = Array.isArray(me.locked_tests) ? me.locked_tests : new Array();
+          let ps = Array.isArray(me.passed_tests) ? me.passed_tests : new Array();
+          if (!pass) { if (!lk.includes(l.id)) lk.push(l.id); await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: lk }) }); }
+          else { lk = lk.filter(x => x !== l.id); if (!ps.includes(l.id)) ps.push(l.id); await api('/rest/v1/profiles?id=eq.' + user.user.id, { method: 'PATCH', body: JSON.stringify({ locked_tests: lk, passed_tests: ps, points: (me.points || 0) + ok * 5 }) }); }
+        }
+        await sync();
+      }
+      draw();
+    }
+
     function draw() {
       document.getElementById('ubtn').textContent = me?.full_name || (user?.user ? user.user.email.split('@').at(0) : 'Kirish');
       const dock = document.getElementById('dock'); dock.innerHTML = '';
@@ -432,7 +486,7 @@
       if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
       sync(); go('cabinet');
     }
-    }
+    
     draw(); sync();
     draw();
     sync();
