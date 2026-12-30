@@ -368,7 +368,72 @@
 
         const mc = el('div', { class: 'card' }); mc.appendChild(el('h3', {}, '🗂 Mavjud darslar va topshiriqlar'));
         real.forEach(l => {
-        }
+                  const r = el('div', { style: 'padding:6px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between' });
+          r.appendChild(el('span', {}, '[' + l.category + '] ' + l.subject + ': ' + l.title));
+          const db = el('button', { class: 'btn r' }, 'O‘chirish'); db.onclick = async () => { await api('/rest/v1/lessons?id=eq.' + l.id, { method: 'DELETE' }); sync(); };
+          r.appendChild(db); mc.appendChild(r);
+        });
+        app.append(pc, subCard, uc, dc, mc);
+      }
+    }
+
+    async function saveLesson(e) {
+      e.preventDefault();
+      const btn = document.getElementById('svBtn'); btn.disabled = true; btn.textContent = 'Yuklanmoqda...';
+      const fd = new FormData(e.target), d = Object.fromEntries(fd), file = fd.get('pdfFile'), vFile = fd.get('videoFile');
+      let pdfUrl = '', vidUrl = '';
+      if (file?.size > 0) {
+        const ext = file.name.split('.').pop() || 'pdf';
+        const fn = Date.now() + '.' + ext;
+        const up = await fetch(BASE + '/storage/v1/object/pdfs/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': file.type || 'application/pdf' }, body: file });
+        if (!up.ok) { btn.disabled = false; btn.textContent = 'Bazaga saqlash'; return alert('Fayl yuklash xatosi!'); }
+        pdfUrl = BASE + '/storage/v1/object/public/pdfs/' + fn;
+      }
+      if (vFile?.size > 0) {
+        const vfn = Date.now() + '.mp4';
+        const vup = await fetch(BASE + '/storage/v1/object/videos/' + vfn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': vFile.type || 'video/mp4' }, body: vFile });
+        if (!vup.ok) { btn.disabled = false; btn.textContent = 'Bazaga saqlash'; return alert('Video yuklash xatosi!'); }
+        vidUrl = BASE + '/storage/v1/object/public/videos/' + vfn;
+      }
+      const key = (d.answer_key || '').toUpperCase().replace(/[^ABCD1234]/g, '').replace(/1/g,'A').replace(/2/g,'B').replace(/3/g,'C').replace(/4/g,'D');
+      let qs = new Array();
+      if (key) key.split('').forEach((c, i) => qs.push({ kind: 'closed', q: (i+1)+'-savol', options: new Array('A','B','C','D'), correct: {A:0,B:1,C:2,D:3}[c] }));
+      const openLines = (d.open_keys || '').split('\n').map(x => x.trim()).filter(Boolean);
+      openLines.forEach((ln) => {
+        const p = ln.split('|').map(x => x.trim());
+        qs.push({ kind: 'open', q: (qs.length + 1) + '-yozma savol', ansA: p.at(0) || '', ansB: p.at(1) || '' });
+      });
+      if (d.category === 'Milliy sertifikat') {
+        const pCnt = Number(d.photo_count || 0);
+        for (let k = 0; k < pCnt; k++) qs.push({ kind: 'photo', q: (qs.length + 1) + '-savol (Rasm)' });
+      }
+      if ((d.category === 'Elon' || d.category === 'Topshiriq') && !qs.length) qs.push({ kind: 'closed', q: d.bulk || d.title, options: new Array('OK'), correct: 0 });
+      if (!qs.length) { btn.disabled = false; btn.textContent = 'Bazaga saqlash'; return alert('Kalitlarni yoki topshiriq shartini kiriting!'); }
+
+      const res = await api('/rest/v1/lessons', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: d.subject, category: d.category, title: d.title, url: '', analysis_video_url: vidUrl, type: 'Bepul',
+          duration_mins: Number(d.duration_mins || 45), deadline_hours: Number(d.deadline_hours || 0),
+          pdf_url: pdfUrl, answer_key: key, question: d.bulk || qs.at(0).q, options: new Array('A','B','C','D'), correct: 0, questions: qs
+        })
+      });
+      btn.disabled = false; btn.textContent = 'Bazaga saqlash';
+      if (!res.ok) return alert('Saqlashda xatolik!');
+      alert('Muvaffaqiyatli saqlandi!'); sync(); go('courses');
+    }
+
+    async function login(isUp) {
+      const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value, full_name = document.getElementById('fn')?.value.trim() || email.split('@').at(0);
+      const r = await api(isUp ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (!r.ok) return alert(r.data?.msg || 'Xato!');
+      user = r.data.access_token ? r.data : { user: r.data.user, access_token: r.data.session?.access_token };
+      localStorage.setItem('mt_u', JSON.stringify(user));
+      if (isUp && user.user) await api('/rest/v1/profiles', { method: 'POST', body: JSON.stringify({ id: user.user.id, email, full_name, points: 0 }) });
+      sync(); go('cabinet');
+    }
+
+    draw(); sync();
     draw();
     sync();
   </script>
